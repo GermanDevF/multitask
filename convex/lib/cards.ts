@@ -34,6 +34,9 @@ export function buildMsiInstallments(
       "Las cuotas ya facturadas deben ser un entero entre 0 y los meses menos uno",
     );
   }
+  if (amountCents < months) {
+    throw new Error("Cada cuota debe ser de al menos $0.01");
+  }
   return splitPrincipal(amountCents, months).map((cents, i) => ({
     number: i + 1,
     amountCents: cents,
