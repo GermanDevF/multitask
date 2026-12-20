@@ -31,21 +31,12 @@ export function NewLoanSheet() {
       const interestRate =
         data.interestType === "NONE" ? "0" : data.interestRatePercent || "0";
 
-      // Calcular el monto total en centavos
-      const totalCents = moneyToCents(data.amount);
       const installmentsCount = Number(data.installmentsCount);
-
-      // Calcular el monto por installment y redondear cada uno
-      const installmentAmountCents = Math.round(totalCents / installmentsCount);
-
-      // Ajustar el principalCents para que la suma de installments redondeados coincida
-      // Si hay diferencia por el redondeo, se distribuirá en los primeros installments
-      const adjustedPrincipalCents = installmentAmountCents * installmentsCount;
 
       mutate(
         {
           debtorId: data.debtorId as Id<"debtors">,
-          principalCents: adjustedPrincipalCents,
+          principalCents: moneyToCents(data.amount),
           currency: data.currency,
           startDate: dateInputToMs(data.startDate as Date),
           firstDueDate: dateInputToMs(data.firstDueDate as Date),

@@ -1,28 +1,7 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
-
-function addMonths(date: Date, months: number) {
-  const d = new Date(date);
-  d.setMonth(d.getMonth() + months);
-  return d;
-}
-
-function addDays(date: Date, days: number) {
-  const d = new Date(date);
-  d.setDate(d.getDate() + days);
-  return d;
-}
-
-function nextDueDate(
-  base: Date,
-  i: number,
-  frequency: "WEEKLY" | "BIWEEKLY" | "MONTHLY"
-) {
-  if (frequency === "WEEKLY") return addDays(base, 7 * i);
-  if (frequency === "BIWEEKLY") return addDays(base, 14 * i);
-  return addMonths(base, i);
-}
+import { buildSchedule } from "./lib/schedule";
 
 export const createLoanWithInstallments = mutation({
   args: {
@@ -69,28 +48,20 @@ export const createLoanWithInstallments = mutation({
       updatedAt: now,
     });
 
-    // Reparto exacto en centavos con redondeo a cada installment
-    const baseAmountPerInstallment =
-      args.principalCents / args.installmentsCount;
-    const roundedBase = Math.round(baseAmountPerInstallment);
-    const totalFromRounded = roundedBase * args.installmentsCount;
-    const difference = args.principalCents - totalFromRounded;
+    const schedule = buildSchedule({
+      principalCents: args.principalCents,
+      installmentsCount: args.installmentsCount,
+      frequency: args.frequency,
+      firstDueDate: args.firstDueDate,
+    });
 
-    const firstDue = new Date(args.firstDueDate);
-
-    for (let i = 0; i < args.installmentsCount; i++) {
-      // Aplicar redondeo y ajustar diferencia en los primeros installments
-      const adjustment =
-        i < Math.abs(difference) ? (difference > 0 ? 1 : -1) : 0;
-      const amount = Math.round(roundedBase + adjustment);
-      const due = nextDueDate(firstDue, i, args.frequency);
-
+    for (const item of schedule) {
       await ctx.db.insert("installments", {
         userId,
         loanId,
-        number: i + 1,
-        dueDate: due.getTime(),
-        amountCents: amount,
+        number: item.number,
+        dueDate: item.dueDate,
+        amountCents: item.amountCents,
         paidCents: 0,
         status: "PENDING",
         createdAt: now,
