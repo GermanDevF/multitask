@@ -2,11 +2,15 @@
 
 import { useMemo, useState } from "react";
 
+import { useGetCardsWithMovements } from "@/features/cards/api/use-get-cards-with-movements";
+import { buildCardStatement } from "@/features/cards/domain/statements";
 import { useGetExpenses } from "@/features/expenses/api/use-get-expenses";
 import { currentStreak, monthToDate } from "@/features/expenses/domain/habits";
 import { useGetHomeSummary } from "@/features/home/api/use-get-home-summary";
 import { HomeGreeting } from "@/features/home/components/home-greeting";
 import {
+  CARDS_LAYOUT,
+  CardsTile,
   EXPENSES_LAYOUT,
   ExpensesTile,
   LOANS_LAYOUT,
@@ -21,6 +25,7 @@ export default function DashboardPage() {
   const [now] = useState(() => Date.now());
   const { data: summary, isLoading: summaryLoading } = useGetHomeSummary();
   const { expenses, isLoading: expensesLoading } = useGetExpenses();
+  const { cards, isLoading: cardsLoading } = useGetCardsWithMovements();
 
   const habits = useMemo(() => {
     if (expensesLoading) return null;
@@ -30,7 +35,15 @@ export default function DashboardPage() {
     };
   }, [expenses, expensesLoading, now]);
 
-  const isLoading = summaryLoading || habits === null;
+  const cardStatements = useMemo(
+    () =>
+      cards
+        .filter((c) => c.card.status === "ACTIVE")
+        .map((c) => ({ card: c.card, statement: buildCardStatement({ ...c, now }) })),
+    [cards, now],
+  );
+
+  const isLoading = summaryLoading || habits === null || cardsLoading;
 
   return (
     // pb-24 en móvil: el botón flotante de gasto ocupa la esquina inferior derecha.
@@ -68,6 +81,11 @@ export default function DashboardPage() {
               <UpcomingTile upcoming={summary.upcoming7d} />
             </>
           )
+        )}
+        {cardsLoading ? (
+          <TileSkeleton className={CARDS_LAYOUT} />
+        ) : (
+          <CardsTile cards={cardStatements} />
         )}
       </div>
     </div>

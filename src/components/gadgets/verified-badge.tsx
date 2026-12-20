@@ -44,12 +44,12 @@ export function VerifiedBadge() {
         <p className="mb-2 text-sm font-medium">Problemas encontrados</p>
         <ul className="space-y-1 text-sm">
           {data.issues.map((issue, i) => (
-            <li key={`${issue.loanId}-${issue.installmentId ?? ""}-${i}`}>
+            <li key={`${issue.href}-${i}`}>
               <Link
-                href={`/loans/${issue.loanId}/installments`}
+                href={issue.href}
                 className="rounded-sm underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                {issue.debtorName} — {issue.message}
+                {issue.label} — {issue.message}
               </Link>
             </li>
           ))}

@@ -7,10 +7,13 @@ import { CalcBreakdown } from "@/components/gadgets/calc-breakdown";
 import { GadgetTile } from "@/components/gadgets/gadget-tile";
 import { Money } from "@/components/gadgets/money";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { CardStatement } from "@/features/cards/domain/statements";
+import { useNewCard } from "@/features/cards/hooks/use-new-card";
 import { useNewExpense } from "@/features/expenses/hooks/use-new-expense";
 import { useNewLoan } from "@/features/loans/hooks/use-new-loan";
 import { formatMXN } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import type { Doc } from "../../../../convex/_generated/dataModel";
 import type { LoansSummary } from "../../../../convex/lib/home";
 import { monthComparisonText } from "../lib/copy";
 
@@ -167,6 +170,103 @@ export function ExpensesTile({ hasExpenses, currentCents, deltaPct }: ExpensesTi
           </Link>
         )}
       </div>
+    </GadgetTile>
+  );
+}
+
+// En lg ocupa una fila completa debajo de préstamos y gastos.
+export const CARDS_LAYOUT = "sm:col-span-2 lg:col-span-4";
+
+type CardsTileProps = {
+  cards: Array<{ card: Doc<"cards">; statement: CardStatement }>;
+};
+
+export function CardsTile({ cards }: CardsTileProps) {
+  const onNewCard = useNewCard((s) => s.onOpen);
+
+  if (cards.length === 0) {
+    return (
+      <GadgetTile gadget="cards" title="Tarjetas" className={CARDS_LAYOUT}>
+        <p className="text-lg font-semibold">Agrega tus tarjetas de crédito.</p>
+        <p className="text-sm">
+          Te diremos cuánto pagar cada mes y antes de qué fecha para no generar intereses.
+        </p>
+        <button
+          type="button"
+          onClick={onNewCard}
+          className={cn(
+            tileAction,
+            "mt-auto bg-gadget-cards-foreground text-gadget-cards outline-gadget-cards-foreground",
+          )}
+        >
+          <Plus className="size-4" aria-hidden="true" />
+          Agregar tarjeta
+        </button>
+      </GadgetTile>
+    );
+  }
+
+  const totalCents = cards.reduce((s, c) => s + c.statement.balanceCents, 0);
+  const next = cards
+    .filter((c) => c.statement.nextPayment)
+    .sort((a, b) => a.statement.nextPayment!.dueDate - b.statement.nextPayment!.dueDate)[0];
+  const overdue = cards.filter((c) => c.statement.periods.some((p) => p.status === "OVERDUE"));
+  const linkClass =
+    "w-fit rounded-sm font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gadget-cards-foreground";
+
+  return (
+    <GadgetTile gadget="cards" title="Tarjetas" className={CARDS_LAYOUT}>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="flex flex-col gap-1">
+          <span className="text-sm">{totalCents < 0 ? "Saldo a favor" : "Debes en total"}</span>
+          <CalcBreakdown
+            title="Total = saldo de cada tarjeta"
+            rows={cards.map((c) => ({ label: c.card.name, cents: c.statement.balanceCents }))}
+            totalLabel="Total"
+          >
+            <Money cents={Math.abs(totalCents)} size="xl" />
+            <span aria-hidden="true" className="mt-0.5 block text-xs underline underline-offset-2">
+              Ver cálculo
+            </span>
+          </CalcBreakdown>
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="text-sm">Próximo pago</span>
+          {next?.statement.nextPayment ? (
+            <>
+              <Money cents={next.statement.nextPayment.remainingCents} size="lg" />
+              <Link href={`/cards/${next.card._id}`} className={cn(linkClass, "text-sm")}>
+                {next.card.name} · antes del {formatDay(next.statement.nextPayment.dueDate)}
+              </Link>
+            </>
+          ) : (
+            <p className="text-lg font-semibold">Al corriente</p>
+          )}
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="text-sm">Vencidos</span>
+          {overdue.length === 0 ? (
+            <p className="text-lg font-semibold">Ninguno</p>
+          ) : (
+            <ul className="flex flex-col gap-1 text-sm">
+              {overdue.map((c) => (
+                <li key={c.card._id}>
+                  <Link href={`/cards/${c.card._id}`} className={linkClass}>
+                    {c.card.name} tiene un pago vencido
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      <Link
+        href="/cards"
+        className="mt-auto inline-flex w-fit items-center gap-1 rounded-sm text-sm font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gadget-cards-foreground"
+      >
+        Ver tarjetas
+        <ArrowRight className="size-3.5" aria-hidden="true" />
+      </Link>
     </GadgetTile>
   );
 }
