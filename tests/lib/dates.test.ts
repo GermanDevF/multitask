@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { dateInputToMs, msToDateInput } from "@/lib/utils";
+import { dateInputToDate, dateInputToMs, msToDateInput } from "@/lib/utils";
 import { loanFormSchema } from "@/features/loans/schemas/loan";
 
 const base = {
@@ -34,4 +34,11 @@ test("primera fecha anterior al inicio es inválida", () => {
     firstDueDate: new Date(2026, 11, 18, 23, 0),
   });
   expect(r.success).toBe(false);
+});
+
+test("dateInputToDate muestra el día local para strings y respeta Date", () => {
+  const d = dateInputToDate("2026-12-19");
+  expect([d.getFullYear(), d.getMonth(), d.getDate()]).toEqual([2026, 11, 19]);
+  const same = new Date(2026, 11, 19, 15);
+  expect(dateInputToDate(same)).toBe(same);
 });

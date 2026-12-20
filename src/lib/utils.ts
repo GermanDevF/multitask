@@ -33,3 +33,8 @@ export function msToDateInput(ms: number): string {
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
 }
+
+/** Valor del formulario (YYYY-MM-DD local o Date) -> Date para el DatePicker. */
+export function dateInputToDate(value: Date | string): Date {
+  return typeof value === "string" ? new Date(dateInputToMs(value)) : value;
+}

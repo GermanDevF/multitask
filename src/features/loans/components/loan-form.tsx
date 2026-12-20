@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 
-import { moneyToCents } from "@/lib/utils";
+import { dateInputToDate, moneyToCents } from "@/lib/utils";
 import { useGetDebtors } from "@/features/debtors/api/use-get-debtors";
 import { LoanFormInput, loanFormSchema } from "@/features/loans/schemas/loan";
 
@@ -256,7 +256,7 @@ export function LoanForm({
                       {...field}
                       onChange={field.onChange}
                       disabled={disabled || lockSchedule}
-                      value={field.value ? new Date(field.value) : undefined}
+                      value={field.value ? dateInputToDate(field.value) : undefined}
                     />
                   </FormControl>
                   <FormDescription>
@@ -278,7 +278,7 @@ export function LoanForm({
                     <DatePicker
                       {...field}
                       onChange={field.onChange}
-                      value={field.value ? new Date(field.value) : undefined}
+                      value={field.value ? dateInputToDate(field.value) : undefined}
                       disabled={disabled || lockSchedule}
                     />
                   </FormControl>
