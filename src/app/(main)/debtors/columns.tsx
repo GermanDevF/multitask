@@ -67,7 +67,7 @@ export const columns: ColumnDef<DataTableFeatures, Doc<"debtors">>[] = [
     enableSorting: false,
     enableHiding: false,
     header: () => {
-      return <span className="text-white">Acciones</span>;
+      return <span className="text-foreground">Acciones</span>;
     },
     cell: ({ row }) => {
       return <Actions id={row.original._id} />;

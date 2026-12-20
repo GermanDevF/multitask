@@ -15,7 +15,7 @@ export function QuickExpenseButton() {
       className="hidden bg-gadget-expenses text-gadget-expenses-foreground hover:bg-gadget-expenses/90 sm:inline-flex"
     >
       <Plus className="size-4" aria-hidden="true" />
-      Gasto
+      Gasto rápido
     </Button>
   );
 }

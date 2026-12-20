@@ -26,7 +26,7 @@ import { ExpenseForm } from "./expense-form";
 export function NewExpenseDialog() {
   const { isOpen, onClose } = useNewExpense();
   const { mutate, isPending } = useCreateExpense();
-  const { expenses } = useGetExpenses();
+  const { expenses } = useGetExpenses(undefined, { skip: !isOpen });
 
   const handleSubmit = useCallback(
     async (data: ExpenseFormInput) => {

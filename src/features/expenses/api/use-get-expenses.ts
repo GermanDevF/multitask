@@ -10,7 +10,13 @@ type Filters = {
   paidByName?: string;
 };
 
-export const useGetExpenses = (filters?: Filters) => {
-  const data = useQuery(api.expenses.list, filters ?? {});
+export const useGetExpenses = (
+  filters?: Filters,
+  options?: { skip?: boolean },
+) => {
+  const data = useQuery(
+    api.expenses.list,
+    options?.skip ? "skip" : (filters ?? {}),
+  );
   return { expenses: data ?? [], isLoading: data === undefined };
 };

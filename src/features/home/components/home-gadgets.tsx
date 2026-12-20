@@ -27,7 +27,6 @@ const formatDay = (ms: number) =>
 export function TileSkeleton({ className }: { className?: string }) {
   return (
     <div
-      role="status"
       className={cn(
         "flex min-h-40 flex-col gap-3 rounded-2xl border bg-card p-5",
         className,
@@ -36,7 +35,6 @@ export function TileSkeleton({ className }: { className?: string }) {
       <Skeleton className="h-4 w-24 motion-reduce:animate-none" />
       <Skeleton className="h-9 w-40 motion-reduce:animate-none" />
       <Skeleton className="h-3 w-full motion-reduce:animate-none" />
-      <span className="sr-only">Cargando</span>
     </div>
   );
 }

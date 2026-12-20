@@ -37,7 +37,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
   // Si la columna no puede ser ordenada y no tiene otras funcionalidades, mostrar solo el título
   if (!column.getCanSort() && !showVisibility && !showFilters) {
     return (
-      <div className={cn("font-medium text-white", className)} {...props}>
+      <div className={cn("font-medium text-foreground", className)} {...props}>
         {title}
       </div>
     );
@@ -69,7 +69,7 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
             size="sm"
             className={cn(
               "h-8",
-              "hover:bg-primary/75 text-black dark:text-white hover:text-primary-foreground",
+              "hover:bg-primary/75 text-foreground hover:text-primary-foreground",
               "focus:ring-primary focus:ring-2 focus:ring-offset-2"
             )}
             aria-label={`Opciones para columna ${title}`}>

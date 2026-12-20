@@ -30,11 +30,18 @@ export default function DashboardPage() {
     };
   }, [expenses, expensesLoading, now]);
 
+  const isLoading = summaryLoading || habits === null;
+
   return (
     // pb-24 en móvil: el botón flotante de gasto ocupa la esquina inferior derecha.
     <div className="mx-auto w-full max-w-screen-2xl space-y-6 p-4 pb-24 sm:pb-10 lg:p-6">
       <HomeGreeting now={now} streakDays={habits?.streak ?? null} />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        role={isLoading ? "status" : undefined}
+        aria-busy={isLoading || undefined}
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {isLoading && <span className="sr-only">Cargando</span>}
         {summaryLoading ? (
           <TileSkeleton className={cn("sm:col-span-2", LOANS_LAYOUT)} />
         ) : (

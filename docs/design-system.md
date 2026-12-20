@@ -59,7 +59,7 @@ En `src/components/gadgets/`:
 - `<CalcBreakdown title rows={[{ label, cents }]} totalLabel>trigger</CalcBreakdown>`: popover "ver cálculo" con las filas y su suma.
 
 - `<QuickExpenseButton />` (`quick-expense-button.tsx`, sin props; encabezado, visible desde sm) y `<QuickExpenseFab />` (sin props; flotante en móvil, oculto desde sm, respeta `safe-area-inset-bottom`, `aria-label="Registrar gasto"`): ambos llaman a `useNewExpense().onOpen` y abren el diálogo global de gasto, que recuerda la última categoría y persona.
-- `celebrate({ amountCents, streakDays })` (`celebration.tsx`): toast de sonner "Gasto registrado" + `Money` y, con racha ≥ 2, "Racha: N días". Dura 4 s; animación `motion-safe:` de 300 ms. La racha sale de `currentStreak` en `src/features/expenses/domain/habits.ts`.
+- `celebrate({ amountCents, streakDays })` (`celebration.tsx`): toast de sonner "¡Listo! <Money/> guardado" y, con racha ≥ 2, "llevas N días seguidos". Dura 4 s; animación `motion-safe:` de 300 ms. La racha sale de `currentStreak` en `src/features/expenses/domain/habits.ts`.
 
 ## Prueba guardián
 
