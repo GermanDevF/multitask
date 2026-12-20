@@ -1,10 +1,25 @@
 import { query } from "./_generated/server";
+import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { buildLoansSummary, type LoansSummary } from "./lib/home";
 
 export const summary = query({
-  args: {},
-  handler: async (ctx): Promise<LoansSummary | null> => {
+  args: {
+    now: v.number(),
+    monthStart: v.number(),
+    monthEnd: v.number(), // exclusivo
+  },
+  handler: async (ctx, args): Promise<LoansSummary | null> => {
+    const { now, monthStart, monthEnd } = args;
+    if (
+      !Number.isFinite(now) ||
+      !Number.isFinite(monthStart) ||
+      !Number.isFinite(monthEnd) ||
+      monthStart >= monthEnd
+    ) {
+      throw new Error("Parámetros de fecha inválidos");
+    }
+
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
 
@@ -23,6 +38,13 @@ export const summary = query({
         .collect(),
     ]);
 
-    return buildLoansSummary({ loans, installments, debtors, now: Date.now() });
+    return buildLoansSummary({
+      loans,
+      installments,
+      debtors,
+      now,
+      monthStart,
+      monthEnd,
+    });
   },
 });

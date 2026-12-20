@@ -42,6 +42,10 @@ export function buildLoansSummary(data: {
   installments: HInstallment[];
   debtors: HDebtor[];
   now: number;
+  /** Inicio del mes local (inclusivo, ms). */
+  monthStart: number;
+  /** Fin del mes local (exclusivo, ms). */
+  monthEnd: number;
 }): LoansSummary {
   const { now } = data;
   const nameByDebtor = new Map(data.debtors.map((d) => [d._id, d.fullName]));
@@ -53,13 +57,8 @@ export function buildLoansSummary(data: {
     activeLoans.set(l._id, { name: nameByDebtor.get(l.debtorId) ?? "Deudor" });
   }
 
-  const monthStart = new Date(now);
-  monthStart.setDate(1);
-  monthStart.setHours(0, 0, 0, 0);
-  const monthEnd = new Date(monthStart);
-  monthEnd.setMonth(monthEnd.getMonth() + 1);
-  const startMs = monthStart.getTime();
-  const endMs = monthEnd.getTime(); // exclusivo
+  const startMs = data.monthStart;
+  const endMs = data.monthEnd; // exclusivo
 
   const remainingByLoan = new Map<string, number>();
   const overdue: LoansSummary["overdue"] = [];

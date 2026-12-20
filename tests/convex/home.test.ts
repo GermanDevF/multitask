@@ -28,6 +28,10 @@ const inst = (
   status: "PENDING",
   ...over,
 });
+const MONTH = {
+  monthStart: new Date(2026, 11, 1).getTime(),
+  monthEnd: new Date(2027, 0, 1).getTime(),
+};
 const debtors = [
   { _id: "d-a", fullName: "Ana" },
   { _id: "d-b", fullName: "Beto" },
@@ -43,6 +47,7 @@ test("pendingCents es igual a la suma de byLoan", () => {
     ],
     debtors,
     now: NOW,
+    ...MONTH,
   });
   expect(s.pendingCents).toBe(5000 + 5000 + 4000);
   expect(s.byLoan.reduce((a, r) => a + r.remainingCents, 0)).toBe(
@@ -64,6 +69,7 @@ test("excluye préstamos y cuotas canceladas", () => {
     ],
     debtors,
     now: NOW,
+    ...MONTH,
   });
   expect(s.pendingCents).toBe(5000);
   expect(s.byLoan.map((r) => r.loanId)).toEqual(["a"]);
@@ -84,6 +90,7 @@ test("vencida contra próxima, ordenadas por antigüedad", () => {
     ],
     debtors,
     now: NOW,
+    ...MONTH,
   });
   expect(s.overdue.map((o) => o.dueDate)).toEqual([
     NOW - 5 * DAY,
@@ -109,6 +116,7 @@ test("pago parcial: resta lo pagado y suma recuperado", () => {
     ],
     debtors,
     now: NOW,
+    ...MONTH,
   });
   expect(s.overdue).toHaveLength(1);
   expect(s.overdue[0].remainingCents).toBe(3000);
@@ -126,6 +134,7 @@ test("monthExpectedCents suma lo que vence en el mes en curso", () => {
     ],
     debtors,
     now: NOW,
+    ...MONTH,
   });
   expect(s.monthExpectedCents).toBe(5000);
 });
@@ -136,6 +145,7 @@ test("remanente nunca negativo", () => {
     installments: [inst("1", "a", 1, NOW + DAY, { paidCents: 9000 })],
     debtors,
     now: NOW,
+    ...MONTH,
   });
   expect(s.pendingCents).toBe(0);
   expect(s.byLoan).toEqual([]);
