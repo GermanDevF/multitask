@@ -3,6 +3,7 @@ import { useCallback, useMemo } from "react";
 import { toast } from "sonner";
 
 import { celebrate } from "@/components/gadgets/celebration";
+import { errorMessage } from "@/lib/errors";
 
 import {
   Dialog,
@@ -70,7 +71,7 @@ export function NewExpenseDialog() {
           },
           onError: (error) => {
             toast.error(
-              error?.message ?? "Error al registrar el gasto. Intenta nuevamente."
+              errorMessage(error, "Error al registrar el gasto. Intenta nuevamente.")
             );
           },
         }

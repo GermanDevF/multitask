@@ -25,6 +25,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { errorMessage } from "@/lib/errors";
 import { moneyToCents } from "@/lib/utils";
 
 import { useRegisterCardPayment } from "../api/mutations";
@@ -125,7 +126,7 @@ export function CardPaymentDialog() {
             onClose();
           },
           onError: (error) =>
-            toast.error(error?.message || "No se pudo registrar el pago. Intenta nuevamente."),
+            toast.error(errorMessage(error, "No se pudo registrar el pago. Intenta nuevamente.")),
         },
       );
     },

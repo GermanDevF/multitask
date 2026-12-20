@@ -10,6 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { errorMessage } from "@/lib/errors";
 import { moneyToCents } from "@/lib/utils";
 
 import { useUpdateCard } from "../api/mutations";
@@ -57,7 +58,7 @@ export function EditCardSheet() {
             onClose();
           },
           onError: (error) =>
-            toast.error(error?.message || "No se pudo actualizar la tarjeta. Intenta nuevamente."),
+            toast.error(errorMessage(error, "No se pudo actualizar la tarjeta. Intenta nuevamente.")),
         },
       );
     },

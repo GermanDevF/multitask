@@ -1,11 +1,12 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { assertPositiveCents } from "./lib/money";
 import { assertDayOfMonth, cardBalanceCents } from "./lib/cards";
 import { deleteCharge, insertCharge } from "./lib/cardCharges";
+import { asUserError } from "./lib/userError";
 
 export type CardWithMovements = {
   card: Doc<"cards">;
@@ -16,14 +17,14 @@ export type CardWithMovements = {
 
 async function requireUser(ctx: QueryCtx) {
   const userId = await getAuthUserId(ctx);
-  if (!userId) throw new Error("Sin autorización");
+  if (!userId) throw new ConvexError("Sin autorización");
   return userId;
 }
 
 async function requireCard(ctx: QueryCtx, userId: Id<"users">, cardId: Id<"cards">) {
   const card = await ctx.db.get(cardId);
-  if (!card) throw new Error("Tarjeta no encontrada");
-  if (card.userId !== userId) throw new Error("Prohibido");
+  if (!card) throw new ConvexError("Tarjeta no encontrada");
+  if (card.userId !== userId) throw new ConvexError("Prohibido");
   return card;
 }
 
@@ -42,10 +43,12 @@ function validateCardFields(args: {
   dueDay: number;
   creditLimitCents?: number;
 }) {
-  if (!args.name.trim()) throw new Error("El nombre es obligatorio");
-  assertDayOfMonth(args.closingDay, "corte");
-  assertDayOfMonth(args.dueDay, "pago");
-  if (args.creditLimitCents !== undefined) assertPositiveCents(args.creditLimitCents);
+  if (!args.name.trim()) throw new ConvexError("El nombre es obligatorio");
+  asUserError(() => {
+    assertDayOfMonth(args.closingDay, "corte");
+    assertDayOfMonth(args.dueDay, "pago");
+    if (args.creditLimitCents !== undefined) assertPositiveCents(args.creditLimitCents);
+  });
 }
 
 export const list = query({
@@ -128,7 +131,7 @@ export const create = mutation({
 
     const opening = args.opening;
     if (opening?.statementCents !== undefined) {
-      if (opening.statementDate === undefined) throw new Error("Falta la fecha del último corte");
+      if (opening.statementDate === undefined) throw new ConvexError("Falta la fecha del último corte");
       await insertCharge(ctx, {
         userId,
         cardId,
@@ -139,7 +142,7 @@ export const create = mutation({
       });
     }
     if (opening?.unbilledCents !== undefined) {
-      if (opening.unbilledDate === undefined) throw new Error("Falta la fecha de las compras sin facturar");
+      if (opening.unbilledDate === undefined) throw new ConvexError("Falta la fecha de las compras sin facturar");
       await insertCharge(ctx, {
         userId,
         cardId,
@@ -150,7 +153,7 @@ export const create = mutation({
       });
     }
     for (const m of opening?.msi ?? []) {
-      if (!m.description.trim()) throw new Error("La descripción de la compra a meses es obligatoria");
+      if (!m.description.trim()) throw new ConvexError("La descripción de la compra a meses es obligatoria");
       await insertCharge(ctx, {
         userId,
         cardId,
@@ -197,7 +200,7 @@ export const close = mutation({
     const card = await requireCard(ctx, userId, args.cardId);
     const movements = await loadMovements(ctx, card);
     if (cardBalanceCents(movements) !== 0) {
-      throw new Error("Solo puedes cerrar una tarjeta con saldo en $0");
+      throw new ConvexError("Solo puedes cerrar una tarjeta con saldo en $0");
     }
     await ctx.db.patch(args.cardId, { status: "CLOSED", updatedAt: Date.now() });
   },
@@ -213,8 +216,8 @@ export const registerPayment = mutation({
   handler: async (ctx, args) => {
     const userId = await requireUser(ctx);
     await requireCard(ctx, userId, args.cardId);
-    assertPositiveCents(args.amountCents);
-    if (!Number.isFinite(args.date)) throw new Error("Fecha inválida");
+    asUserError(() => assertPositiveCents(args.amountCents));
+    if (!Number.isFinite(args.date)) throw new ConvexError("Fecha inválida");
     const now = Date.now();
     return ctx.db.insert("cardPayments", {
       userId,
@@ -251,8 +254,8 @@ export const removePayment = mutation({
   handler: async (ctx, args) => {
     const userId = await requireUser(ctx);
     const payment = await ctx.db.get(args.paymentId);
-    if (!payment) throw new Error("Pago no encontrado");
-    if (payment.userId !== userId) throw new Error("Prohibido");
+    if (!payment) throw new ConvexError("Pago no encontrado");
+    if (payment.userId !== userId) throw new ConvexError("Prohibido");
     await ctx.db.delete(args.paymentId);
   },
 });
@@ -262,10 +265,10 @@ export const removeCharge = mutation({
   handler: async (ctx, args) => {
     const userId = await requireUser(ctx);
     const charge = await ctx.db.get(args.chargeId);
-    if (!charge) throw new Error("Cargo no encontrado");
-    if (charge.userId !== userId) throw new Error("Prohibido");
+    if (!charge) throw new ConvexError("Cargo no encontrado");
+    if (charge.userId !== userId) throw new ConvexError("Prohibido");
     if (charge.expenseId) {
-      throw new Error("Esta compra viene de un gasto: bórrala desde Gastos");
+      throw new ConvexError("Esta compra viene de un gasto: bórrala desde Gastos");
     }
     await deleteCharge(ctx, args.chargeId);
   },

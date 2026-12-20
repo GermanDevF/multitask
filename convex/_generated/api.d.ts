@@ -20,6 +20,7 @@ import type * as lib_home from "../lib/home.js";
 import type * as lib_installments from "../lib/installments.js";
 import type * as lib_money from "../lib/money.js";
 import type * as lib_schedule from "../lib/schedule.js";
+import type * as lib_userError from "../lib/userError.js";
 import type * as lib_verification from "../lib/verification.js";
 import type * as loans from "../loans.js";
 import type * as maintenance from "../maintenance.js";
@@ -52,6 +53,7 @@ declare const fullApi: ApiFromModules<{
   "lib/installments": typeof lib_installments;
   "lib/money": typeof lib_money;
   "lib/schedule": typeof lib_schedule;
+  "lib/userError": typeof lib_userError;
   "lib/verification": typeof lib_verification;
   loans: typeof loans;
   maintenance: typeof maintenance;

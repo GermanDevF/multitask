@@ -10,6 +10,7 @@ import { Money } from "@/components/gadgets/money";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useConfirm } from "@/hooks/use-confirm";
+import { errorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 
 import type { Id } from "../../../../convex/_generated/dataModel";
@@ -144,7 +145,7 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
       { cardId },
       {
         onSuccess: () => toast.success("Tarjeta cerrada"),
-        onError: (e) => toast.error(e.message || "No se pudo cerrar la tarjeta"),
+        onError: (e) => toast.error(errorMessage(e, "No se pudo cerrar la tarjeta")),
       },
     );
   };
@@ -155,7 +156,7 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
       { paymentId },
       {
         onSuccess: () => toast.success("Pago borrado"),
-        onError: (e) => toast.error(e.message || "No se pudo borrar el pago"),
+        onError: (e) => toast.error(errorMessage(e, "No se pudo borrar el pago")),
       },
     );
   };
@@ -166,7 +167,7 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
       { chargeId },
       {
         onSuccess: () => toast.success("Cargo borrado"),
-        onError: (e) => toast.error(e.message || "No se pudo borrar el cargo"),
+        onError: (e) => toast.error(errorMessage(e, "No se pudo borrar el cargo")),
       },
     );
   };
@@ -212,13 +213,19 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
             <Button
               variant="ghost"
               className="text-destructive hover:text-destructive"
-              disabled={closeCard.isPending}
+              disabled={closeCard.isPending || statement.balanceCents !== 0}
+              aria-describedby={statement.balanceCents !== 0 ? "close-card-hint" : undefined}
               onClick={handleClose}>
               Cerrar tarjeta
             </Button>
           )}
         </div>
       </div>
+      {isActive && statement.balanceCents !== 0 && (
+        <p id="close-card-hint" className="-mt-4 text-right text-xs text-muted-foreground">
+          Para cerrarla, el saldo debe estar en $0.
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <section className="flex flex-col gap-2 rounded-2xl bg-gadget-cards p-5 text-gadget-cards-foreground shadow-sm">

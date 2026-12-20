@@ -10,6 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { errorMessage } from "@/lib/errors";
 import { moneyToCents } from "@/lib/utils";
 
 import { useCreateCard } from "../api/mutations";
@@ -53,7 +54,7 @@ export function NewCardSheet() {
             onClose();
           },
           onError: (error) =>
-            toast.error(error?.message || "No se pudo agregar la tarjeta. Intenta nuevamente."),
+            toast.error(errorMessage(error, "No se pudo agregar la tarjeta. Intenta nuevamente.")),
         },
       );
     },

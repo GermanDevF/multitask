@@ -1,6 +1,6 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { assertPositiveCents } from "./lib/money";
 import { deleteCharge, insertCharge } from "./lib/cardCharges";
 
@@ -56,13 +56,13 @@ export const create = mutation({
     assertPositiveCents(args.amountCents);
     if (!args.paidByName.trim()) throw new Error("Quién pagó es obligatorio");
     if (args.msiMonths !== undefined && !args.cardId) {
-      throw new Error("Los meses sin intereses requieren una tarjeta");
+      throw new ConvexError("Los meses sin intereses requieren una tarjeta");
     }
     if (args.cardId) {
       const card = await ctx.db.get(args.cardId);
-      if (!card) throw new Error("Tarjeta no encontrada");
-      if (card.userId !== userId) throw new Error("Prohibido");
-      if (card.status !== "ACTIVE") throw new Error("La tarjeta está cerrada");
+      if (!card) throw new ConvexError("Tarjeta no encontrada");
+      if (card.userId !== userId) throw new ConvexError("Prohibido");
+      if (card.status !== "ACTIVE") throw new ConvexError("La tarjeta está cerrada");
     }
 
     const now = Date.now();

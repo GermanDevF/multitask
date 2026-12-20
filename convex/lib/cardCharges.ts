@@ -2,6 +2,8 @@ import type { MutationCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
 import { assertPositiveCents } from "./money";
 import { buildMsiInstallments } from "./cards";
+import { asUserError } from "./userError";
+import { ConvexError } from "convex/values";
 
 /** Inserta un cargo y, si es a MSI, sus cuotas. */
 export async function insertCharge(
@@ -18,12 +20,13 @@ export async function insertCharge(
     billedBefore?: number;
   },
 ) {
-  assertPositiveCents(charge.amountCents);
-  if (!Number.isFinite(charge.date)) throw new Error("Fecha inválida");
-  const installments =
-    charge.msiMonths === undefined
+  if (!Number.isFinite(charge.date)) throw new ConvexError("Fecha inválida");
+  const installments = asUserError(() => {
+    assertPositiveCents(charge.amountCents);
+    return charge.msiMonths === undefined
       ? []
       : buildMsiInstallments(charge.amountCents, charge.msiMonths, charge.billedBefore ?? 0);
+  });
   const now = Date.now();
   const chargeId = await ctx.db.insert("cardCharges", {
     userId: charge.userId,

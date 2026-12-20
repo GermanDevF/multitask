@@ -31,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { errorMessage } from "@/lib/errors";
 import { moneyToCents } from "@/lib/utils";
 
 import { useAddCardCharge } from "../api/mutations";
@@ -146,7 +147,7 @@ export function CardChargeDialog() {
             onClose();
           },
           onError: (error) =>
-            toast.error(error?.message || "No se pudo agregar el cargo. Intenta nuevamente."),
+            toast.error(errorMessage(error, "No se pudo agregar el cargo. Intenta nuevamente.")),
         },
       );
     },
