@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -14,7 +15,12 @@ import { errorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 
 import type { Id } from "../../../../convex/_generated/dataModel";
-import { useCloseCard, useRemoveCardCharge, useRemoveCardPayment } from "../api/mutations";
+import {
+  useCloseCard,
+  useRemoveCard,
+  useRemoveCardCharge,
+  useRemoveCardPayment,
+} from "../api/mutations";
 import { useGetCard } from "../api/use-get-card";
 import { buildCardStatement, periodKeyOf, type StatementPeriod } from "../domain/statements";
 import { useCardChargeDialog } from "../hooks/use-card-charge-dialog";
@@ -73,12 +79,18 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
   const onEdit = useEditCard((s) => s.onOpen);
   const onPay = useCardPaymentDialog((s) => s.onOpen);
   const onCharge = useCardChargeDialog((s) => s.onOpen);
+  const router = useRouter();
   const closeCard = useCloseCard();
+  const removeCard = useRemoveCard();
   const removePayment = useRemoveCardPayment();
   const removeCharge = useRemoveCardCharge();
   const [ConfirmClose, confirmClose] = useConfirm(
     "¿Cerrar esta tarjeta?",
     "Dejará de ofrecerse al registrar gastos. Su historial se conserva.",
+  );
+  const [ConfirmDeleteCard, confirmDeleteCard] = useConfirm(
+    "¿Eliminar esta tarjeta?",
+    "Se borran sus cargos, pagos y compras a meses. Los gastos que pagaste con ella se conservan en Gastos. Esta acción no se puede deshacer.",
   );
   const [ConfirmRemove, confirmRemove] = useConfirm(
     "¿Borrar este movimiento?",
@@ -146,6 +158,20 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
       {
         onSuccess: () => toast.success("Tarjeta cerrada"),
         onError: (e) => toast.error(errorMessage(e, "No se pudo cerrar la tarjeta")),
+      },
+    );
+  };
+
+  const handleDeleteCard = async () => {
+    if (!(await confirmDeleteCard())) return;
+    removeCard.mutate(
+      { cardId },
+      {
+        onSuccess: () => {
+          toast.success("Tarjeta eliminada");
+          router.push("/cards");
+        },
+        onError: (e) => toast.error(errorMessage(e, "No se pudo eliminar la tarjeta")),
       },
     );
   };
@@ -219,6 +245,14 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
               Cerrar tarjeta
             </Button>
           )}
+          <Button
+            variant="ghost"
+            className="text-destructive hover:text-destructive"
+            disabled={removeCard.isPending}
+            onClick={handleDeleteCard}>
+            <Trash2 className="size-4" aria-hidden="true" />
+            Eliminar tarjeta
+          </Button>
         </div>
       </div>
       {isActive && statement.balanceCents !== 0 && (
@@ -407,6 +441,7 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
       </section>
 
       <ConfirmClose />
+      <ConfirmDeleteCard />
       <ConfirmRemove />
     </div>
   );

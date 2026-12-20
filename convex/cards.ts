@@ -206,6 +206,28 @@ export const close = mutation({
   },
 });
 
+export const remove = mutation({
+  args: { cardId: v.id("cards") },
+  handler: async (ctx, args) => {
+    const userId = await requireUser(ctx);
+    const card = await requireCard(ctx, userId, args.cardId);
+    const { charges, installments, payments } = await loadMovements(ctx, card);
+    const expenses = await ctx.db
+      .query("expenses")
+      .withIndex("by_card", (q) => q.eq("cardId", args.cardId))
+      .collect();
+    const now = Date.now();
+    // Los gastos son dinero que sí salió: se conservan, solo pierden el vínculo.
+    for (const expense of expenses) {
+      await ctx.db.patch(expense._id, { cardId: undefined, updatedAt: now });
+    }
+    for (const installment of installments) await ctx.db.delete(installment._id);
+    for (const charge of charges) await ctx.db.delete(charge._id);
+    for (const payment of payments) await ctx.db.delete(payment._id);
+    await ctx.db.delete(args.cardId);
+  },
+});
+
 export const registerPayment = mutation({
   args: {
     cardId: v.id("cards"),

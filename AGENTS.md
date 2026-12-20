@@ -62,7 +62,7 @@ Regla de edición de préstamos:
 Regla de tarjetas:
 
 - Los movimientos no se editan, se borran (pagos, cargos manuales y compras MSI sin gasto); las compras ligadas a un gasto se corrigen borrando el gasto.
-- Una tarjeta solo se cierra (`CLOSED`) con saldo 0; no se borran tarjetas con movimientos.
+- Una tarjeta solo se cierra (`CLOSED`) con saldo 0. `cards.remove` la elimina con sus cargos, cuotas MSI y pagos; los gastos pagados con ella se conservan sin `cardId`.
 
 ## Convenciones
 
