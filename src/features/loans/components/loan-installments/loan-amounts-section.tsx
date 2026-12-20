@@ -2,19 +2,17 @@
 
 import { Wallet } from "lucide-react";
 
+import { Money } from "@/components/gadgets/money";
 import { Separator } from "@/components/ui/separator";
-
-import { formatCurrency } from "./format";
-import type { Loan, LoanInstallmentStats } from "./types";
+import { formatMXN } from "@/lib/money";
+import type { LoanInstallmentStats } from "./types";
 
 type LoanAmountsSectionProps = {
-  loan: Loan;
   stats: LoanInstallmentStats;
   progressPercent: number;
 };
 
 export function LoanAmountsSection({
-  loan,
   stats,
   progressPercent,
 }: LoanAmountsSectionProps) {
@@ -30,8 +28,7 @@ export function LoanAmountsSection({
         <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <Wallet className="size-4" aria-hidden />
           <span className="tabular-nums">
-            {formatCurrency(stats.paidAmount, loan.currency)} de{" "}
-            {formatCurrency(stats.totalAmount, loan.currency)}
+            {formatMXN(stats.paidAmount)} de {formatMXN(stats.totalAmount)}
           </span>
         </div>
       </div>
@@ -64,25 +61,25 @@ export function LoanAmountsSection({
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Monto total
           </p>
-          <p className="mt-1 text-lg font-semibold tabular-nums">
-            {formatCurrency(stats.totalAmount, loan.currency)}
-          </p>
+          <Money cents={stats.totalAmount} size="md" className="mt-1 block text-lg" />
         </div>
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Pagado
           </p>
-          <p className="mt-1 text-lg font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
-            {formatCurrency(stats.paidAmount, loan.currency)}
-          </p>
+          <Money
+            cents={stats.paidAmount}
+            className="mt-1 block text-lg text-success"
+          />
         </div>
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Por pagar
           </p>
-          <p className="mt-1 text-lg font-semibold tabular-nums text-amber-600 dark:text-amber-400">
-            {formatCurrency(stats.remainingAmount, loan.currency)}
-          </p>
+          <Money
+            cents={stats.remainingAmount}
+            className="mt-1 block text-lg text-warning"
+          />
         </div>
       </div>
     </div>

@@ -22,19 +22,19 @@ export function LoanStatsGrid({ stats }: LoanStatsGridProps) {
         label="Pagadas"
         value={stats.paid}
         icon={CheckCircle2}
-        valueClassName="text-emerald-600 dark:text-emerald-400"
+        valueClassName="text-success"
       />
       <StatTile
         label="Pendientes"
         value={stats.pending}
         icon={Clock}
-        valueClassName="text-amber-600 dark:text-amber-400"
+        valueClassName="text-info"
       />
       <StatTile
         label="Vencidas"
         value={stats.late}
         icon={AlertCircle}
-        valueClassName="text-red-600 dark:text-red-400"
+        valueClassName="text-danger"
       />
     </div>
   );

@@ -3,20 +3,20 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
+import { Money } from "@/components/gadgets/money";
 import { cn } from "@/lib/utils";
 
 import {
-  formatCurrency,
   formatDate,
   formatStatus,
   getInstallmentDerived,
+  getStatusClassName,
   getStatusVariant,
 } from "./format";
 import type { InstallmentRowProps } from "./types";
 
 export function InstallmentTableRow({
   installment,
-  loan,
   now,
   onPay,
 }: InstallmentRowProps) {
@@ -42,21 +42,27 @@ export function InstallmentTableRow({
           ) : null}
         </div>
       </TableCell>
-      <TableCell className="text-right font-medium tabular-nums">
-        {formatCurrency(installment.amountCents, loan.currency)}
+      <TableCell className="text-right">
+        <Money cents={installment.amountCents} size="sm" />
       </TableCell>
-      <TableCell className="text-right tabular-nums text-muted-foreground">
-        {formatCurrency(installment.paidCents, loan.currency)}
+      <TableCell className="text-right">
+        <Money
+          cents={installment.paidCents}
+          size="sm"
+          className="font-normal text-muted-foreground"
+        />
       </TableCell>
-      <TableCell
-        className={cn(
-          "text-right tabular-nums",
-          remaining > 0 && "font-medium text-amber-600 dark:text-amber-400"
-        )}>
-        {formatCurrency(remaining, loan.currency)}
+      <TableCell className="text-right">
+        <Money
+          cents={remaining}
+          size="sm"
+          className={remaining > 0 ? "text-warning" : "font-normal"}
+        />
       </TableCell>
       <TableCell>
-        <Badge variant={getStatusVariant(installment.status)}>
+        <Badge
+          variant={getStatusVariant(installment.status)}
+          className={getStatusClassName(installment.status)}>
           {formatStatus(installment.status)}
         </Badge>
       </TableCell>

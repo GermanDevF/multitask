@@ -1,15 +1,5 @@
 import type { Installment } from "./types";
 
-export function formatCurrency(cents: number, currency: string): string {
-  const amount = cents / 100;
-  return new Intl.NumberFormat("es-MX", {
-    style: "currency",
-    currency: currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
-}
-
 export function formatDate(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString("es-MX", {
     year: "numeric",
@@ -18,21 +8,26 @@ export function formatDate(timestamp: number): string {
   });
 }
 
-export function getStatusVariant(
-  status: string
-): "default" | "secondary" | "destructive" | "outline" {
-  const map: Record<
-    string,
-    "default" | "secondary" | "destructive" | "outline"
-  > = {
+type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
+
+export function getStatusVariant(status: string): BadgeVariant {
+  const map: Record<string, BadgeVariant> = {
     PENDING: "outline",
-    PAID: "default",
+    PAID: "secondary",
     LATE: "destructive",
     CANCELLED: "secondary",
   };
   return map[status] || "outline";
 }
 
+/** Clases de token extra sobre la variante (PAID usa el color de éxito). */
+export function getStatusClassName(status: string): string | undefined {
+  return status === "PAID"
+    ? "border-transparent bg-success text-success-foreground"
+    : status === "CANCELLED"
+      ? "text-muted-foreground"
+      : undefined;
+}
 export function formatStatus(status: string): string {
   const map: Record<string, string> = {
     PENDING: "Pendiente",

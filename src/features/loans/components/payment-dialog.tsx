@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { formatMXN } from "@/lib/money";
 import { dateInputToMs, moneyToCents } from "@/lib/utils";
 import { Id } from "../../../../convex/_generated/dataModel";
 import { useRegisterPayment } from "../api/use-register-payment";
@@ -43,7 +44,7 @@ export function PaymentDialog() {
 
       if (amountCents > remaining) {
         toast.error(
-          `El monto excede lo pendiente. Pendiente: ${(remaining / 100).toFixed(2)} ${loan?.currency || ""}`
+          `El monto excede lo pendiente. Pendiente: ${formatMXN(remaining)}`
         );
         return;
       }
@@ -72,7 +73,7 @@ export function PaymentDialog() {
         }
       );
     },
-    [mutate, onClose, loanId, installmentId, installment, loan]
+    [mutate, onClose, loanId, installmentId, installment]
   );
 
   if (!loan || !installment) {
@@ -89,19 +90,13 @@ export function PaymentDialog() {
           <DialogDescription>
             Registra un pago para la cuota #{installment.number}. Monto
             pendiente:{" "}
-            {new Intl.NumberFormat("es-MX", {
-              style: "currency",
-              currency: loan.currency,
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            }).format(remaining / 100)}
+            {formatMXN(remaining)}
           </DialogDescription>
         </DialogHeader>
         <div className="mt-6">
           <PaymentForm
             loanId={loanId as Id<"loans">}
             installmentId={installmentId as Id<"installments">}
-            currency={loan.currency}
             maxAmount={remaining}
             defaultValues={{
               amount: remaining > 0 ? (remaining / 100).toFixed(2) : "",

@@ -5,6 +5,7 @@ import { useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
 
 import { CurrencyInput } from "@/components/currency-input";
+import { formatMXN } from "@/lib/money";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import {
@@ -31,7 +32,6 @@ import { PaymentFormInput, paymentFormSchema } from "../schemas/payment";
 type PaymentFormProps = {
   loanId: Id<"loans">;
   installmentId: Id<"installments">;
-  currency: string;
   maxAmount: number; // en centavos
   defaultValues?: PaymentFormInput;
   onSubmit: (data: PaymentFormInput) => void;
@@ -40,7 +40,6 @@ type PaymentFormProps = {
 };
 
 export function PaymentForm({
-  currency,
   maxAmount,
   defaultValues,
   onSubmit,
@@ -72,23 +71,14 @@ export function PaymentForm({
       if (amountCents > maxAmount) {
         form.setError("amount", {
           type: "manual",
-          message: `El monto no puede exceder ${(maxAmount / 100).toFixed(2)} ${currency}`,
+          message: `El monto no puede exceder ${formatMXN(maxAmount)}`,
         });
         return;
       }
       onSubmit(data);
     },
-    [onSubmit, maxAmount, currency, form]
+    [onSubmit, maxAmount, form]
   );
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("es-MX", {
-      style: "currency",
-      currency: currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  };
 
   return (
     <Form {...form}>
@@ -115,7 +105,7 @@ export function PaymentForm({
                   />
                 </FormControl>
                 <FormDescription>
-                  Monto máximo pendiente: {formatCurrency(maxAmount / 100)}
+                  Monto máximo pendiente: {formatMXN(maxAmount)}
                 </FormDescription>
                 <FormMessage />
               </FormItem>

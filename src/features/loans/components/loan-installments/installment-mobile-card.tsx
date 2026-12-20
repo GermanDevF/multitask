@@ -4,20 +4,20 @@ import { Calendar } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Money } from "@/components/gadgets/money";
 import { cn } from "@/lib/utils";
 
 import {
-  formatCurrency,
   formatDate,
   formatStatus,
   getInstallmentDerived,
+  getStatusClassName,
   getStatusVariant,
 } from "./format";
 import type { InstallmentRowProps } from "./types";
 
 export function InstallmentMobileCard({
   installment,
-  loan,
   now,
   onPay,
 }: InstallmentRowProps) {
@@ -46,7 +46,9 @@ export function InstallmentMobileCard({
             ) : null}
           </div>
         </div>
-        <Badge variant={getStatusVariant(installment.status)} className="shrink-0">
+        <Badge
+          variant={getStatusVariant(installment.status)}
+          className={cn("shrink-0", getStatusClassName(installment.status))}>
           {formatStatus(installment.status)}
         </Badge>
       </div>
@@ -54,25 +56,26 @@ export function InstallmentMobileCard({
       <div className="grid grid-cols-3 gap-2 text-sm">
         <div>
           <p className="text-xs text-muted-foreground">Cuota</p>
-          <p className="font-medium tabular-nums">
-            {formatCurrency(installment.amountCents, loan.currency)}
-          </p>
+          <Money cents={installment.amountCents} size="sm" className="block" />
         </div>
         <div>
           <p className="text-xs text-muted-foreground">Pagado</p>
-          <p className="tabular-nums text-muted-foreground">
-            {formatCurrency(installment.paidCents, loan.currency)}
-          </p>
+          <Money
+            cents={installment.paidCents}
+            size="sm"
+            className="block font-normal text-muted-foreground"
+          />
         </div>
         <div>
           <p className="text-xs text-muted-foreground">Pendiente</p>
-          <p
+          <Money
+            cents={remaining}
+            size="sm"
             className={cn(
-              "tabular-nums",
-              remaining > 0 && "font-medium text-amber-600 dark:text-amber-400"
-            )}>
-            {formatCurrency(remaining, loan.currency)}
-          </p>
+              "block",
+              remaining > 0 ? "text-warning" : "font-normal"
+            )}
+          />
         </div>
       </div>
 

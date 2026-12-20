@@ -18,7 +18,7 @@ import { useGetLoan } from "../api/use-get-loan";
 import { usePaymentDialog } from "../hooks/use-payment-dialog";
 import { PaymentDialog } from "./payment-dialog";
 import { computeInstallmentStats } from "./loan-installments/compute-stats";
-import { formatCurrency } from "./loan-installments/format";
+import { Money } from "@/components/gadgets/money";
 import { LoanAmountsSection } from "./loan-installments/loan-amounts-section";
 import { LoanInstallmentsDetail } from "./loan-installments/loan-installments-detail";
 import { LoanInstallmentsSkeleton } from "./loan-installments/loan-installments-skeleton";
@@ -86,9 +86,11 @@ export function LoanInstallmentsView({ loanId }: LoanInstallmentsViewProps) {
               </CardTitle>
               <CardDescription className="text-base">
                 Capital{" "}
-                <span className="font-medium text-foreground">
-                  {formatCurrency(loan.principalCents, loan.currency)}
-                </span>
+                <Money
+                  cents={loan.principalCents}
+                  size="sm"
+                  className="text-foreground"
+                />
                 {" · "}
                 {stats.total} {stats.total === 1 ? "cuota" : "cuotas"}
               </CardDescription>
@@ -98,7 +100,6 @@ export function LoanInstallmentsView({ loanId }: LoanInstallmentsViewProps) {
           <CardContent className="space-y-8 px-2 sm:px-6">
             <LoanStatsGrid stats={stats} />
             <LoanAmountsSection
-              loan={loan}
               stats={stats}
               progressPercent={progressPercent}
             />

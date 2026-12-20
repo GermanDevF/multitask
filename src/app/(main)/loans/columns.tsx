@@ -2,23 +2,15 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 
+import { Money } from "@/components/gadgets/money";
 import { DataTableColumnHeader } from "@/components/data-table-column-header";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
 import { DataTableFeatures } from "@/lib/table-features";
 
 import { Doc } from "../../../../convex/_generated/dataModel";
 import { Actions } from "./actions";
-
-function formatCurrency(cents: number, currency: string): string {
-  const amount = cents / 100;
-  return new Intl.NumberFormat("es-MX", {
-    style: "currency",
-    currency: currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
-}
 
 function formatDate(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString("es-MX", {
@@ -50,6 +42,13 @@ function getStatusVariant(
     DEFAULTED: "destructive",
   };
   return map[status] || "outline";
+}
+
+/** Clases de token sobre la variante (PAID usa el color de éxito). */
+function getStatusClassName(status: string): string | undefined {
+  return status === "PAID"
+    ? "border-transparent bg-success text-success-foreground"
+    : undefined;
 }
 
 function formatStatus(status: string): string {
@@ -140,9 +139,7 @@ export const columns: ColumnDef<DataTableFeatures, LoanWithDebtor>[] = [
     cell: ({ row }) => {
       const loan = row.original;
       return (
-        <span className="font-medium tabular-nums">
-          {formatCurrency(loan.principalCents, loan.currency)}
-        </span>
+        <Money cents={loan.principalCents} size="sm" />
       );
     },
   },
@@ -154,7 +151,9 @@ export const columns: ColumnDef<DataTableFeatures, LoanWithDebtor>[] = [
     cell: ({ row }) => {
       const status = row.original.status;
       return (
-        <Badge variant={getStatusVariant(status)} className="whitespace-nowrap">
+        <Badge
+          variant={getStatusVariant(status)}
+          className={cn("whitespace-nowrap", getStatusClassName(status))}>
           {formatStatus(status)}
         </Badge>
       );
