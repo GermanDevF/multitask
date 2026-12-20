@@ -16,6 +16,11 @@ Definidos en `src/app/globals.css` y expuestos como utilidades Tailwind (`bg-gad
 | `--gadget-loans` | Gadget préstamos/deudores (inicio del gradiente y fondo base de `GadgetTile`) | `#5b5bf7` (4.90:1 con blanco) | `#5b5bf7` |
 | `--gadget-loans-end` | Fin del gradiente de préstamos | `#7c4ddb` (5.33:1 con blanco) | `#7c4ddb` |
 | `--gadget-expenses` | Gadget gastos | `#1f6f5c` | `#1f6f5c` |
+| `--gadget-expenses-foreground` | Texto sobre `--gadget-expenses` (también botón/FAB de gasto y celebración) | `#ffffff` | `#ffffff` |
+| `--gadget-overdue` | Fondo de la tarjeta de vencido (variante `overdue` de `GadgetTile`) | `#b4532a` | `#b4532a` |
+| `--gadget-overdue-foreground` | Texto sobre `--gadget-overdue` | `#ffffff` | `#ffffff` |
+| `--gadget-neutral` | Fondo de tarjetas neutras (variante `neutral`) | `#1b1e2a` | `#ffffff` |
+| `--gadget-neutral-foreground` | Texto sobre `--gadget-neutral` | `#e8eaf2` | `#1d2030` |
 | `--success` | Pagado, cuadra | `#7ee2a8` | `#1b7a4a` |
 | `--warning` | Por vencer | `#ffb27a` (fg `#3a2414`) | `#9a4a0a` |
 | `--danger` | Vencido, no cuadra | `#ff9a73` | `#b4532a` |
@@ -48,12 +53,17 @@ En `src/components/gadgets/`:
 
 - `formatMXN(cents: number): string` (en `src/lib/money.ts`): único formateador de dinero.
 - `<Money cents size? className? />`: monto formateado, siempre `tabular-nums`. `size`: `"sm" | "md" | "lg" | "xl"`.
-- `<GadgetTile gadget title href? span?>children</GadgetTile>`: bloque de la cuadrícula. `gadget`: `"loans" | "expenses"` (fondo del token del gadget). `span`: `1 | 2` columnas.
+- `<GadgetTile gadget title href? span? className?>children</GadgetTile>`: bloque de la cuadrícula. `gadget`: `"loans" | "expenses" | "overdue" | "neutral"` (fondo del token correspondiente; `neutral` lleva borde). `span`: `1 | 2` columnas. `className` opcional se fusiona al final con `cn`. Con `href` es un enlace con hover/foco; sin él, una `section`.
 - `<VerifiedBadge />`: "● cuentas verificadas" (success) o "algo no cuadra" (danger), con popover que lista los problemas (cada uno enlaza al detalle del préstamo). Lee `api.verification.check`; nunca muestra verde sin comprobar: sin sesión (`null`) no muestra nada.
+- `<HeaderVerifiedBadge />`: versión del encabezado (`site-header-dashboard.tsx`); devuelve `null` en `/dashboard` porque el saludo del inicio ya muestra `VerifiedBadge`.
 - `<CalcBreakdown title rows={[{ label, cents }]} totalLabel>trigger</CalcBreakdown>`: popover "ver cálculo" con las filas y su suma.
 
-- `<QuickExpenseButton />` (encabezado, sm+) y `<QuickExpenseFab />` (flotante en móvil, `aria-label="Registrar gasto"`): abren el diálogo global de gasto con la última categoría y persona recordadas.
-- `celebrate({ amountCents, streakDays })`: toast de sonner "Gasto registrado" + monto y, con racha ≥ 2, "Racha: N días". Animación `motion-safe:` de 300 ms.
+- `<QuickExpenseButton />` (`quick-expense-button.tsx`, sin props; encabezado, visible desde sm) y `<QuickExpenseFab />` (sin props; flotante en móvil, oculto desde sm, respeta `safe-area-inset-bottom`, `aria-label="Registrar gasto"`): ambos llaman a `useNewExpense().onOpen` y abren el diálogo global de gasto, que recuerda la última categoría y persona.
+- `celebrate({ amountCents, streakDays })` (`celebration.tsx`): toast de sonner "Gasto registrado" + `Money` y, con racha ≥ 2, "Racha: N días". Dura 4 s; animación `motion-safe:` de 300 ms. La racha sale de `currentStreak` en `src/features/expenses/domain/habits.ts`.
+
+## Prueba guardián
+
+`tests/design/no-raw-colors.test.ts` recorre `src/**/*.tsx` y falla si una línea contiene `(red|green|yellow|emerald|amber|blue|orange|purple|pink|indigo|violet|sky|teal|lime|rose|cyan|fuchsia)-\d{2,3}`. Si falla, sustituye por un token; no se añaden excepciones. Al añadir un token nuevo, regístralo en `globals.css` (`:root`, `.dark` y `@theme inline`) y en la tabla de arriba.
 
 ## Sí / No
 

@@ -30,6 +30,9 @@ Reglas:
 - Las cuotas se generan **solo** con `convex/lib/schedule.ts` (`splitPrincipal`, `dueDateFor`, `buildSchedule`, `scheduleChanged`). No repartir cuotas a mano.
 - "Vencida" = cuota no pagada con `dueDate` pasada; se **calcula** por fecha. `LATE` es estado heredado y no se exige.
 - Lógica de dinero pura en `convex/lib/` (`schedule.ts`, `verification.ts` con `findIssues`). La query `api.verification.check` revisa invariantes; la limpieza única es `internal.maintenance.cleanupData`. Sin sesión devuelve `null` (nunca "ok" sin comprobar); cada problema incluye `debtorName`.
+- **Inicio**: la query `api.home.summary` recibe `now`, `monthStart` y `monthEnd` (exclusivo), calculados **una vez en el cliente** con `localMonthBounds` (`src/features/home/lib/month-bounds.ts`, usado por `use-get-home-summary.ts`). Convex corre en UTC y `Date.now()` dentro de una query no es reactivo, así que nunca se calcula el mes en el servidor. La lógica pura está en `convex/lib/home.ts`. `getInstallmentsDashboard` ya no existe.
+- Hábitos de gastos (racha, mes a la fecha) en `src/features/expenses/domain/habits.ts`; totales por mes en `monthlyTotals` (`domain/monthly.ts`).
+- Montos en mutaciones: `assertPositiveCents` (`convex/lib/money.ts`) exige entero > 0 (`expenses.create`, `loans.registerPayment`).
 - El código de Convex importa helpers compartidos con rutas **relativas** a `convex/lib/` (el alias `@/` no existe en Convex), p. ej. `formatMXN` desde `convex/lib/money.ts`; el código de `src` usa `@/lib/money`.
 
 ## Invariantes
@@ -55,7 +58,7 @@ Regla de edición de préstamos:
 
 ## Diseño
 
-Leer `docs/design-system.md` antes de tocar UI. Solo tokens (nunca colores Tailwind crudos como `red-600`). Montos siempre con `<Money />`.
+Leer `docs/design-system.md` antes de tocar UI. Solo tokens (nunca colores Tailwind crudos como `red-600`). Montos siempre con `<Money />`. La prueba `tests/design/no-raw-colors.test.ts` falla si `src/**/*.tsx` usa colores crudos de la paleta.
 <!-- BEGIN:convex-agent-rules -->
 
 ## This is NOT the Convex you know
