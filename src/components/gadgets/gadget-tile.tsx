@@ -6,6 +6,8 @@ const GADGETS = {
   loans:
     "bg-gadget-loans bg-linear-to-br from-gadget-loans to-gadget-loans-end text-gadget-loans-foreground",
   expenses: "bg-gadget-expenses text-gadget-expenses-foreground",
+  overdue: "bg-gadget-overdue text-gadget-overdue-foreground",
+  neutral: "border bg-gadget-neutral text-gadget-neutral-foreground",
 } as const;
 
 type GadgetTileProps = {
@@ -13,6 +15,7 @@ type GadgetTileProps = {
   title: string;
   href?: string;
   span?: 1 | 2;
+  className?: string;
   children: ReactNode;
 };
 
@@ -21,6 +24,7 @@ export function GadgetTile({
   title,
   href,
   span = 1,
+  className: extraClassName,
   children,
 }: GadgetTileProps) {
   const className = cn(
@@ -29,6 +33,7 @@ export function GadgetTile({
     href && "motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
     span === 2 ? "sm:col-span-2" : "col-span-1",
     GADGETS[gadget],
+    extraClassName,
   );
   const content = (
     <>

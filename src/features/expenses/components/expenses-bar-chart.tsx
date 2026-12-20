@@ -3,7 +3,8 @@
 import { useState } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatCents } from "@/features/expenses/domain/calc";
+import type { MonthlyExpensePoint } from "@/features/expenses/domain/monthly";
+import { formatMXN } from "@/lib/money";
 import {
   Bar,
   BarChart,
@@ -16,17 +17,8 @@ import {
   YAxis,
 } from "recharts";
 
-export type MonthlyExpensePoint = {
-  label: string;
-  year: number;
-  month: number;
-  totalCents: number;
-  byPerson?: Record<string, number>;
-};
-
 type ExpensesBarChartProps = {
   data: MonthlyExpensePoint[];
-  currency: string;
 };
 
 type ChartVariant = "stacked" | "total" | "line";
@@ -45,7 +37,7 @@ function formatAxisValue(value: number): string {
   return value.toFixed(0);
 }
 
-export function ExpensesBarChart({ data, currency }: ExpensesBarChartProps) {
+export function ExpensesBarChart({ data }: ExpensesBarChartProps) {
   const [variant, setVariant] = useState<ChartVariant>("stacked");
 
   if (!data.length) return null;
@@ -66,7 +58,7 @@ export function ExpensesBarChart({ data, currency }: ExpensesBarChartProps) {
       month: d.month,
       totalCents: d.totalCents,
       amount: total,
-      fullLabel: formatCents(d.totalCents, currency),
+      fullLabel: formatMXN(d.totalCents),
       ...byPersonUnits,
     };
   });
@@ -156,7 +148,7 @@ export function ExpensesBarChart({ data, currency }: ExpensesBarChartProps) {
                 <Line
                   type="monotone"
                   dataKey="amount"
-                  stroke="var(--primary)"
+                  stroke="var(--chart-1)"
                   strokeWidth={2}
                   dot={{ r: 2.5 }}
                   activeDot={{ r: 4 }}
@@ -232,7 +224,7 @@ export function ExpensesBarChart({ data, currency }: ExpensesBarChartProps) {
                               className="flex justify-between gap-4 text-xs">
                               <span>{name}</span>
                               <span className="tabular-nums">
-                                {formatCents(cents, currency)} ({pct}%)
+                                {formatMXN(cents)} ({pct}%)
                               </span>
                             </li>
                           ))}
@@ -258,7 +250,7 @@ export function ExpensesBarChart({ data, currency }: ExpensesBarChartProps) {
                 ) : (
                   <Bar
                     dataKey="amount"
-                    fill="var(--primary)"
+                    fill="var(--chart-1)"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={48}
                   />

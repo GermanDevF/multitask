@@ -27,7 +27,9 @@ import {
   calculatePaidPercentages,
   formatCents,
 } from "../domain/calc";
+import { monthlyTotals } from "../domain/monthly";
 import { expenseColumns } from "./expenses-columns";
+import { ExpensesBarChart } from "./expenses-bar-chart";
 
 function formatCurrency(cents: number, currency = "MXN") {
   return formatCents(cents, currency);
@@ -61,6 +63,8 @@ export function ExpensesDashboard() {
     () => expenses.reduce((sum, e) => sum + e.amountCents, 0),
     [ expenses ]
   );
+
+  const monthly = useMemo(() => monthlyTotals(expenses), [ expenses ]);
 
   const currency = expenses[ 0 ]?.currency ?? "MXN";
 
@@ -164,6 +168,8 @@ export function ExpensesDashboard() {
         </Card>
       </div>
 
+      <ExpensesBarChart data={monthly} />
+
       {/* Porcentajes pagados */}
       {personShares.length > 0 && (
         <Card>
@@ -231,9 +237,9 @@ export function ExpensesDashboard() {
       )} */}
 
       {balances.length === 0 && personShares.length > 1 && (
-        <Card className="border-green-200 dark:border-green-900">
+        <Card className="border-success">
           <CardContent className="py-4">
-            <p className="text-sm text-green-700 dark:text-green-400 text-center font-medium">
+            <p className="text-sm text-success text-center font-medium">
               ¡Están al día! Los gastos están equilibrados.
             </p>
           </CardContent>

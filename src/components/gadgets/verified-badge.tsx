@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetVerification } from "@/features/verification/api/use-get-verification";
@@ -56,4 +57,11 @@ export function VerifiedBadge() {
       </PopoverContent>
     </Popover>
   );
+}
+
+/** Versión del encabezado: en el inicio no se muestra porque el saludo ya la incluye. */
+export function HeaderVerifiedBadge() {
+  const pathname = usePathname();
+  if (pathname === "/dashboard") return null;
+  return <VerifiedBadge />;
 }
