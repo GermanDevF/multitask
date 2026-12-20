@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetVerification } from "@/features/verification/api/use-get-verification";
@@ -7,9 +8,17 @@ import { useGetVerification } from "@/features/verification/api/use-get-verifica
 export function VerifiedBadge() {
   const { data, isLoading } = useGetVerification();
 
-  if (isLoading || !data) {
-    return <Skeleton className="h-5 w-36" aria-label="Verificando cuentas" />;
+  if (isLoading) {
+    return (
+      <div role="status">
+        <Skeleton className="h-5 w-36" />
+        <span className="sr-only">Verificando cuentas</span>
+      </div>
+    );
   }
+
+  // Sin sesión (null): no se muestra nada, nunca "verificado" sin comprobar.
+  if (!data) return null;
 
   if (data.ok) {
     return (
@@ -32,10 +41,15 @@ export function VerifiedBadge() {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80">
         <p className="mb-2 text-sm font-medium">Problemas encontrados</p>
-        <ul className="list-disc space-y-1 pl-4 text-sm">
+        <ul className="space-y-1 text-sm">
           {data.issues.map((issue, i) => (
             <li key={`${issue.loanId}-${issue.installmentId ?? ""}-${i}`}>
-              {issue.message}
+              <Link
+                href={`/loans/${issue.loanId}/installments`}
+                className="rounded-sm underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {issue.debtorName} — {issue.message}
+              </Link>
             </li>
           ))}
         </ul>
@@ -43,4 +57,3 @@ export function VerifiedBadge() {
     </Popover>
   );
 }
-

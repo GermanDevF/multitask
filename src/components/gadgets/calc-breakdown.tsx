@@ -23,10 +23,10 @@ export function CalcBreakdown({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`${title}: ver cálculo`}
           className="rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {children}
+          <span className="sr-only"> ver cálculo</span>
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-80">
