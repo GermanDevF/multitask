@@ -1,6 +1,6 @@
 ## Proyecto
 
-Caja de herramientas de finanzas personales para **un solo usuario**. Gadgets actuales: préstamos/deudores y gastos del hogar. Dos metas de UX que guían toda decisión: **confianza en los cálculos** y **ganas de registrar gastos**.
+Caja de herramientas de finanzas personales para **un solo usuario**. Gadgets actuales: préstamos/deudores, gastos del hogar y tarjetas de crédito. Dos metas de UX que guían toda decisión: **confianza en los cálculos** y **ganas de registrar gastos**.
 
 ## Comandos
 
@@ -21,6 +21,11 @@ Glosario:
 - **Pago**: abono registrado contra una cuota.
 - **Gasto**: egreso del hogar.
 - **Prorrateo**: reparto de un gasto entre personas; se calcula al vuelo, no hay porcentajes guardados.
+- **Tarjeta**: tarjeta de crédito propia (lo que **tú debes**) con día de corte (`closingDay`) y día límite de pago (`dueDay`).
+- **Cargo**: lo que sube la deuda de una tarjeta (`cardCharges`): compra de contado o a MSI, interés, comisión o saldo inicial.
+- **Cuota MSI**: parte mensual de una compra a meses sin intereses (`cardInstallments`); no guarda fecha, su periodo se deriva.
+- **Periodo / estado de cuenta**: movimientos entre dos cortes; se **calcula**, no se guarda.
+- **Pago a tarjeta**: abono que baja la deuda (`cardPayments`); no es gasto.
 
 Reglas:
 
@@ -29,10 +34,12 @@ Reglas:
 - Préstamos **sin interés** (`interestType: "NONE"`, `interestRateBps: 0`; los campos del esquema se conservan).
 - Las cuotas se generan **solo** con `convex/lib/schedule.ts` (`splitPrincipal`, `dueDateFor`, `buildSchedule`, `scheduleChanged`). No repartir cuotas a mano.
 - "Vencida" = cuota no pagada con `dueDate` pasada; se **calcula** por fecha. `LATE` es estado heredado y no se exige.
-- Lógica de dinero pura en `convex/lib/` (`schedule.ts`, `verification.ts` con `findIssues`). La query `api.verification.check` revisa invariantes; la limpieza única es `internal.maintenance.cleanupData`. Sin sesión devuelve `null` (nunca "ok" sin comprobar); cada problema incluye `debtorName`.
+- Lógica de dinero pura en `convex/lib/` (`schedule.ts`, `verification.ts` con `findIssues`, `cards.ts` con `findCardIssues`). La query `api.verification.check` revisa invariantes de préstamos y tarjetas; la limpieza única es `internal.maintenance.cleanupData`. Sin sesión devuelve `null` (nunca "ok" sin comprobar); cada problema incluye `label` (deudor o tarjeta) y `href` (detalle).
+- **Tarjetas**: nunca se guarda un saldo; se deriva de cargos, cuotas y pagos (`cardBalanceCents`). Las cuotas MSI se reparten solo con `buildMsiInstallments` (usa `splitPrincipal`). La asignación a periodos usa hora local y corre **en el cliente** con `buildCardStatement` (`src/features/cards/domain/statements.ts`); Convex nunca calcula cortes. Las fechas que dependen del corte (`lastClosingDate`, `msiAnchorDate`) las calcula el cliente y las manda en ms. Pagos FIFO: primero lo cortado, luego el periodo en curso; lo que sobre es saldo a favor.
+- Toda compra con tarjeta entra como **gasto** (`expenses.create` con `cardId` y `msiMonths?`, que crea su cargo en la misma mutación) y cuenta completa el día de la compra, aunque sea a MSI. `expenses.remove` borra también su cargo y cuotas. Intereses, comisiones y saldo inicial se registran directo en la tarjeta y no son gasto. La app **no calcula intereses**.
 - **Inicio**: la query `api.home.summary` recibe `now`, `monthStart` y `monthEnd` (exclusivo), calculados **una vez en el cliente** con `localMonthBounds` (`src/features/home/lib/month-bounds.ts`, usado por `use-get-home-summary.ts`). Convex corre en UTC y `Date.now()` dentro de una query no es reactivo, así que nunca se calcula el mes en el servidor. La lógica pura está en `convex/lib/home.ts`. `getInstallmentsDashboard` ya no existe.
 - Hábitos de gastos (racha, mes a la fecha) en `src/features/expenses/domain/habits.ts`; totales por mes en `monthlyTotals` (`domain/monthly.ts`).
-- Montos en mutaciones: `assertPositiveCents` (`convex/lib/money.ts`) exige entero > 0 (`expenses.create`, `loans.registerPayment`).
+- Montos en mutaciones: `assertPositiveCents` (`convex/lib/money.ts`) exige entero > 0 (`expenses.create`, `loans.registerPayment`, mutaciones de `cards`).
 - El código de Convex importa helpers compartidos con rutas **relativas** a `convex/lib/` (el alias `@/` no existe en Convex), p. ej. `formatMXN` desde `convex/lib/money.ts`; el código de `src` usa `@/lib/money`.
 
 ## Invariantes
@@ -43,11 +50,19 @@ No se pueden romper (los revisa `api.verification.check`):
 2. Por cuota: `0 ≤ paidCents ≤ amountCents`, y la suma de sus pagos = `paidCents`.
 3. Por cuota: `PAID` si y solo si `paidCents = amountCents`.
 4. Por préstamo `ACTIVE` o `PAID`: `PAID` si y solo si todas sus cuotas no canceladas están pagadas. `CANCELLED` se excluye; `DEFAULTED` solo se revisa en sumas, no en el estado.
+5. Por cargo con `msiMonths`: exactamente `msiMonths` cuotas, numeradas 1..n, que suman `amountCents`. Un cargo sin `msiMonths` no tiene cuotas.
+6. Por cargo con `expenseId`: el gasto existe con el mismo monto, fecha y `cardId`. Todo gasto con `cardId` tiene exactamente un cargo.
+7. Montos de cargos, cuotas MSI y pagos a tarjeta: enteros > 0.
 
 Regla de edición de préstamos:
 
 - **Sin pagos**: al cambiar monto, cuotas, frecuencia o fechas se regeneran todas las cuotas con el mismo reparto que al crear.
 - **Con pagos**: monto, cuotas, frecuencia y fechas quedan bloqueados (en el formulario y rechazados en la mutación); solo se editan deudor y notas.
+
+Regla de tarjetas:
+
+- Los movimientos no se editan, se borran (pagos, cargos manuales y compras MSI sin gasto); las compras ligadas a un gasto se corrigen borrando el gasto.
+- Una tarjeta solo se cierra (`CLOSED`) con saldo 0; no se borran tarjetas con movimientos.
 
 ## Convenciones
 

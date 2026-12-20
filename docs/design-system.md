@@ -17,6 +17,8 @@ Definidos en `src/app/globals.css` y expuestos como utilidades Tailwind (`bg-gad
 | `--gadget-loans-end` | Fin del gradiente de préstamos | `#7c4ddb` (5.33:1 con blanco) | `#7c4ddb` |
 | `--gadget-expenses` | Gadget gastos | `#1f6f5c` | `#1f6f5c` |
 | `--gadget-expenses-foreground` | Texto sobre `--gadget-expenses` (también botón/FAB de gasto y celebración) | `#ffffff` | `#ffffff` |
+| `--gadget-cards` | Gadget tarjetas de crédito (tile del inicio, tarjetas de `/cards`, resumen del detalle) | `#9b3d6b` (6.4:1 con blanco) | `#9b3d6b` |
+| `--gadget-cards-foreground` | Texto sobre `--gadget-cards` | `#ffffff` | `#ffffff` |
 | `--gadget-overdue` | Fondo de la tarjeta de vencido (variante `overdue` de `GadgetTile`) | `#b4532a` | `#b4532a` |
 | `--gadget-overdue-foreground` | Texto sobre `--gadget-overdue` | `#ffffff` | `#ffffff` |
 | `--gadget-neutral` | Fondo de tarjetas neutras (variante `neutral`) | `#1b1e2a` | `#ffffff` |
@@ -53,8 +55,8 @@ En `src/components/gadgets/`:
 
 - `formatMXN(cents: number): string` (en `src/lib/money.ts`): único formateador de dinero.
 - `<Money cents size? className? />`: monto formateado, siempre `tabular-nums`. `size`: `"sm" | "md" | "lg" | "xl"`.
-- `<GadgetTile gadget title href? span? className?>children</GadgetTile>`: bloque de la cuadrícula. `gadget`: `"loans" | "expenses" | "overdue" | "neutral"` (fondo del token correspondiente; `neutral` lleva borde). `span`: `1 | 2` columnas. `className` opcional se fusiona al final con `cn`. Con `href` es un enlace con hover/foco; sin él, una `section`.
-- `<VerifiedBadge />`: "● cuentas verificadas" (success) o "algo no cuadra" (danger), con popover que lista los problemas (cada uno enlaza al detalle del préstamo). Lee `api.verification.check`; nunca muestra verde sin comprobar: sin sesión (`null`) no muestra nada.
+- `<GadgetTile gadget title href? span? className?>children</GadgetTile>`: bloque de la cuadrícula. `gadget`: `"loans" | "expenses" | "cards" | "overdue" | "neutral"` (fondo del token correspondiente; `neutral` lleva borde). `span`: `1 | 2` columnas. `className` opcional se fusiona al final con `cn`. Con `href` es un enlace con hover/foco; sin él, una `section`.
+- `<VerifiedBadge />`: "● cuentas verificadas" (success) o "algo no cuadra" (danger), con popover que lista los problemas (cada uno enlaza a su `href`: detalle del préstamo o de la tarjeta). Lee `api.verification.check`; nunca muestra verde sin comprobar: sin sesión (`null`) no muestra nada.
 - `<HeaderVerifiedBadge />`: versión del encabezado (`site-header-dashboard.tsx`); devuelve `null` en `/dashboard` porque el saludo del inicio ya muestra `VerifiedBadge`.
 - `<CalcBreakdown title rows={[{ label, cents }]} totalLabel>trigger</CalcBreakdown>`: popover "ver cálculo" con las filas y su suma.
 
