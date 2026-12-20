@@ -25,23 +25,17 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 
+import { formatMXN } from "@/lib/money";
 import { dateInputToDate, moneyToCents } from "@/lib/utils";
 import { useGetDebtors } from "@/features/debtors/api/use-get-debtors";
-import { LoanFormInput, loanFormSchema } from "@/features/loans/schemas/loan";
+import {
+  LoanFormInput,
+  loanFormSchema,
+  loanNotesOnlySchema,
+} from "@/features/loans/schemas/loan";
 
 import { Id } from "../../../../convex/_generated/dataModel";
 import { splitPrincipal } from "../../../../convex/lib/schedule";
-
-const mxnFormatter = new Intl.NumberFormat("es-MX", {
-  style: "currency",
-  currency: "MXN",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-function formatCurrency(cents: number) {
-  return mxnFormatter.format(cents / 100);
-}
 
 /** "3 cuotas de $33.33" o "1 cuota de $33.34 y 2 de $33.33" */
 function describeSplit(amounts: number[]) {
@@ -50,9 +44,9 @@ function describeSplit(amounts: number[]) {
   const rest = amounts.length - larger;
   const plural = (n: number) => (n === 1 ? "cuota" : "cuotas");
   if (rest === 0) {
-    return `${larger} ${plural(larger)} de ${formatCurrency(first)}`;
+    return `${larger} ${plural(larger)} de ${formatMXN(first)}`;
   }
-  return `${larger} ${plural(larger)} de ${formatCurrency(first)} y ${rest} de ${formatCurrency(amounts[amounts.length - 1])}`;
+  return `${larger} ${plural(larger)} de ${formatMXN(first)} y ${rest} de ${formatMXN(amounts[amounts.length - 1])}`;
 }
 
 type LoanFormProps = {
@@ -73,7 +67,7 @@ export function LoanForm({
   lockSchedule,
 }: LoanFormProps) {
   const form = useForm<LoanFormInput>({
-    resolver: zodResolver(loanFormSchema),
+    resolver: zodResolver(lockSchedule ? loanNotesOnlySchema : loanFormSchema),
     defaultValues,
     disabled,
     shouldUnregister: true,
@@ -423,7 +417,7 @@ export function LoanForm({
                     Monto total:
                   </span>
                   <span className="text-sm font-semibold">
-                    {formatCurrency(loanSummary.totalCents)}
+                    {formatMXN(loanSummary.totalCents)}
                   </span>
                 </div>
                 <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between">

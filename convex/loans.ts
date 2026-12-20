@@ -15,9 +15,14 @@ function validateLoanAmounts(principalCents: number, installmentsCount: number) 
     installmentsCount < 1 ||
     installmentsCount > 1000
   ) {
-    throw new Error("El número de cuotas debe ser un entero entre 1 y 1000");
+      throw new Error("El número de cuotas debe ser un entero entre 1 y 1000");
+    }
+    if (principalCents < installmentsCount) {
+      throw new Error(
+        "Cada cuota debe ser de al menos $0.01: aumenta el monto o reduce el número de cuotas"
+      );
+    }
   }
-}
 
 async function loanHasPayments(ctx: QueryCtx, loanId: Id<"loans">) {
   const installments = await ctx.db
@@ -120,8 +125,6 @@ export const updateLoan = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Sin autorización");
 
-    validateLoanAmounts(args.principalCents, args.installmentsCount);
-
     const loan = await ctx.db.get(args.loanId);
     if (!loan) throw new Error("Préstamo no encontrado");
     if (loan.userId !== userId) throw new Error("Prohibido");
@@ -132,6 +135,10 @@ export const updateLoan = mutation({
 
     const changed = scheduleChanged(loan, args);
     const now = Date.now();
+
+    // Solo se validan montos si el calendario cambia: un préstamo heredado
+    // sin cambios de calendario debe poder editar deudor y notas.
+    if (changed) validateLoanAmounts(args.principalCents, args.installmentsCount);
 
     if (!changed) {
       await ctx.db.patch(args.loanId, {

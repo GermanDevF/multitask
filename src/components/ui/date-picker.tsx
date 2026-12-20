@@ -29,10 +29,10 @@ export const DatePicker = ({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
+          disabled={disabled}
           className={cn(
             "w-full justify-start text-left font-normal",
-            !value && "text-muted-foreground",
-            disabled && "cursor-not-allowed opacity-50"
+            !value && "text-muted-foreground"
           )}>
           <CalendarIcon className="mr-2 size-4" />
           {value ? format(value, "yyyy-MM-dd") : <span>{placeholder}</span>}
