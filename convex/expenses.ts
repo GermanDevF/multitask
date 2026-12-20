@@ -2,6 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { assertPositiveCents } from "./lib/money";
+import { deleteCharge, insertCharge } from "./lib/cardCharges";
 
 export const list = query({
   args: {
@@ -44,6 +45,8 @@ export const create = mutation({
     category: v.string(),
     paidByName: v.string(),
     date: v.number(),
+    cardId: v.optional(v.id("cards")),
+    msiMonths: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -52,18 +55,42 @@ export const create = mutation({
     if (!args.description.trim()) throw new Error("La descripción es obligatoria");
     assertPositiveCents(args.amountCents);
     if (!args.paidByName.trim()) throw new Error("Quién pagó es obligatorio");
+    if (args.msiMonths !== undefined && !args.cardId) {
+      throw new Error("Los meses sin intereses requieren una tarjeta");
+    }
+    if (args.cardId) {
+      const card = await ctx.db.get(args.cardId);
+      if (!card) throw new Error("Tarjeta no encontrada");
+      if (card.userId !== userId) throw new Error("Prohibido");
+      if (card.status !== "ACTIVE") throw new Error("La tarjeta está cerrada");
+    }
 
     const now = Date.now();
-    return ctx.db.insert("expenses", {
+    const expenseId = await ctx.db.insert("expenses", {
       description: args.description.trim(),
       amountCents: args.amountCents,
       currency: "MXN",
       category: args.category.trim(),
       paidByName: args.paidByName.trim(),
       date: args.date,
+      cardId: args.cardId,
       createdAt: now,
       updatedAt: now,
     });
+
+    if (args.cardId) {
+      await insertCharge(ctx, {
+        userId,
+        cardId: args.cardId,
+        kind: "PURCHASE",
+        description: args.description,
+        amountCents: args.amountCents,
+        date: args.date,
+        expenseId,
+        msiMonths: args.msiMonths,
+      });
+    }
+    return expenseId;
   },
 });
 
@@ -75,6 +102,12 @@ export const remove = mutation({
 
     const expense = await ctx.db.get(args.id);
     if (!expense) throw new Error("Gasto no encontrado");
+
+    const charges = await ctx.db
+      .query("cardCharges")
+      .withIndex("by_expense", (q) => q.eq("expenseId", args.id))
+      .collect();
+    for (const charge of charges) await deleteCharge(ctx, charge._id);
 
     await ctx.db.delete(args.id);
   },

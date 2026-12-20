@@ -10,6 +10,8 @@ type CreateExpenseValues = {
   category: string;
   paidByName: string;
   date: number;
+  cardId?: Id<"cards">;
+  msiMonths?: number;
 };
 
 type ResponseType = Id<"expenses"> | null;

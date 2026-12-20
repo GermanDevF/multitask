@@ -22,7 +22,13 @@ export const CATEGORY_LABELS: Record<ExpenseCategory, string> = {
   OTHER: "Otro",
 };
 
+export const CASH_PAYMENT = "CASH";
+
+export const MSI_OPTIONS = ["0", "3", "6", "9", "12", "18", "24"] as const;
+
 export const expenseFormSchema = z.object({
+  paymentMethod: z.string().min(1, "Elige cómo pagaste"),
+  msiMonths: z.enum(MSI_OPTIONS),
   description: z.string().min(1, "La descripción es obligatoria"),
   amount: z
     .string()

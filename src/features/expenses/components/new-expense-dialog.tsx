@@ -20,7 +20,8 @@ import {
   saveLastExpenseDefaults,
 } from "../lib/last-expense";
 import { useNewExpense } from "../hooks/use-new-expense";
-import { ExpenseFormInput } from "../schemas/expense";
+import { CASH_PAYMENT, ExpenseFormInput } from "../schemas/expense";
+import type { Id } from "../../../../convex/_generated/dataModel";
 import { ExpenseForm } from "./expense-form";
 
 export function NewExpenseDialog() {
@@ -36,6 +37,13 @@ export function NewExpenseDialog() {
           ? data.date.getTime()
           : new Date(data.date as string).getTime();
 
+      const cardId =
+        data.paymentMethod === CASH_PAYMENT
+          ? undefined
+          : (data.paymentMethod as Id<"cards">);
+      const msiMonths =
+        cardId && data.msiMonths !== "0" ? Number(data.msiMonths) : undefined;
+
       mutate(
         {
           description: data.description,
@@ -43,12 +51,15 @@ export function NewExpenseDialog() {
           category: data.category,
           paidByName: data.paidBy,
           date: dateMs,
+          cardId,
+          msiMonths,
         },
         {
           onSuccess: () => {
             saveLastExpenseDefaults({
               category: data.category,
               paidBy: data.paidBy,
+              paymentMethod: data.paymentMethod,
             });
             const streakDays = currentStreak(
               [...expenses.map((e) => e.date), dateMs],

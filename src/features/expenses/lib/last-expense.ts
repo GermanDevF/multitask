@@ -5,6 +5,8 @@ export const LAST_EXPENSE_KEY = "debts:last-expense";
 export type LastExpenseDefaults = {
   category?: ExpenseCategory;
   paidBy?: string;
+  /** "CASH" o el id de una tarjeta; el formulario valida que siga activa. */
+  paymentMethod?: string;
 };
 
 /** Parsea el JSON guardado; tolera nulos, JSON inválido y valores inesperados. */
@@ -21,7 +23,7 @@ export function parseLastExpenseDefaults(
   if (typeof data !== "object" || data === null || Array.isArray(data)) {
     return {};
   }
-  const { category, paidBy } = data as Record<string, unknown>;
+  const { category, paidBy, paymentMethod } = data as Record<string, unknown>;
   const result: LastExpenseDefaults = {};
   if (
     typeof category === "string" &&
@@ -32,16 +34,20 @@ export function parseLastExpenseDefaults(
   if (typeof paidBy === "string" && paidBy.trim() !== "") {
     result.paidBy = paidBy;
   }
+  if (typeof paymentMethod === "string" && paymentMethod.trim() !== "") {
+    result.paymentMethod = paymentMethod;
+  }
   return result;
 }
 
-/** Serializa solo categoría y quién pagó (nunca monto, descripción ni fecha). */
+/** Serializa solo categoría, quién pagó y método de pago (nunca monto, descripción ni fecha). */
 export function serializeLastExpenseDefaults(
   defaults: LastExpenseDefaults,
 ): string {
   return JSON.stringify({
     category: defaults.category,
     paidBy: defaults.paidBy,
+    paymentMethod: defaults.paymentMethod,
   });
 }
 

@@ -36,6 +36,14 @@ test("serialize: solo guarda categoría y paidBy", () => {
   });
 });
 
+test("paymentMethod: se guarda y se lee; se ignora si no es texto o está vacío", () => {
+  const raw = serializeLastExpenseDefaults({ category: "FOOD", paymentMethod: "card123" });
+  expect(parseLastExpenseDefaults(raw)).toEqual({ category: "FOOD", paymentMethod: "card123" });
+  expect(parseLastExpenseDefaults('{"paymentMethod":"CASH"}')).toEqual({ paymentMethod: "CASH" });
+  expect(parseLastExpenseDefaults('{"paymentMethod":5}')).toEqual({});
+  expect(parseLastExpenseDefaults('{"paymentMethod":"  "}')).toEqual({});
+});
+
 test("load/save: sin window (SSR) no lanza", () => {
   expect(loadLastExpenseDefaults()).toEqual({});
   expect(() => saveLastExpenseDefaults({ paidBy: "Ana" })).not.toThrow();

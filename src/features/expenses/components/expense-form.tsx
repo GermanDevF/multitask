@@ -1,7 +1,7 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useCallback, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useCallback, useEffect, useMemo } from "react";
+import { useForm, useWatch } from "react-hook-form";
 
 import { CurrencyInput } from "@/components/currency-input";
 import { Button } from "@/components/ui/button";
@@ -24,10 +24,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+import { useGetCards } from "@/features/cards/api/use-get-cards";
+
 import {
+  CASH_PAYMENT,
   CATEGORY_LABELS,
   EXPENSE_CATEGORIES,
   ExpenseFormInput,
+  MSI_OPTIONS,
   expenseFormSchema,
 } from "../schemas/expense";
 
@@ -38,37 +42,57 @@ type ExpenseFormProps = {
   loading?: boolean;
 };
 
+const EMPTY_VALUES = {
+  description: "",
+  amount: "",
+  paidBy: "",
+  paymentMethod: CASH_PAYMENT,
+  msiMonths: "0",
+} as const;
+
 export function ExpenseForm({
   defaultValues,
   onSubmit,
   disabled,
   loading,
 }: ExpenseFormProps) {
+  const { cards, isLoading: cardsLoading } = useGetCards();
+  const activeCards = useMemo(
+    () => cards.filter((c) => c.status === "ACTIVE"),
+    [ cards ]
+  );
+
   const form = useForm<ExpenseFormInput>({
     resolver: zodResolver(expenseFormSchema),
     defaultValues: {
-      description: "",
-      amount: "",
+      ...EMPTY_VALUES,
       category: undefined,
       date: new Date(),
-      paidBy: "",
       ...defaultValues,
     },
     disabled,
-    shouldUnregister: true,
   });
 
   useEffect(() => {
     if (defaultValues) {
-      form.reset({
-        description: "",
-        amount: "",
-        paidBy: "",
-        date: new Date(),
-        ...defaultValues,
-      });
+      form.reset({ ...EMPTY_VALUES, date: new Date(), ...defaultValues });
     }
   }, [ defaultValues, form ]);
+
+  const paymentMethod = useWatch({ control: form.control, name: "paymentMethod" });
+  const payingWithCard = paymentMethod !== CASH_PAYMENT;
+
+  // Una tarjeta recordada que ya no está activa vuelve a efectivo.
+  useEffect(() => {
+    if (
+      !cardsLoading &&
+      payingWithCard &&
+      !activeCards.some((c) => c._id === paymentMethod)
+    ) {
+      form.setValue("paymentMethod", CASH_PAYMENT);
+      form.setValue("msiMonths", "0");
+    }
+  }, [ cardsLoading, payingWithCard, activeCards, paymentMethod, form ]);
 
   const handleSubmit = useCallback(
     (data: ExpenseFormInput) => {
@@ -199,6 +223,74 @@ export function ExpenseForm({
             </FormItem>
           )}
         />
+
+        {/* Método de pago / meses sin intereses */}
+        {activeCards.length > 0 && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="paymentMethod"
+              render={({ field }) => (
+                <FormItem className="space-y-2">
+                  <FormLabel className="text-sm font-medium">¿Cómo pagaste?</FormLabel>
+                  <FormControl>
+                    <Select
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                        if (value === CASH_PAYMENT) form.setValue("msiMonths", "0");
+                      }}
+                      disabled={disabled}
+                      value={field.value}>
+                      <SelectTrigger className="h-11 w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={CASH_PAYMENT}>Efectivo / débito</SelectItem>
+                        {activeCards.map((card) => (
+                          <SelectItem key={card._id} value={card._id}>
+                            {card.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                  <FormDescription>Con tarjeta, el saldo de la tarjeta sube solo</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {payingWithCard && (
+              <FormField
+                control={form.control}
+                name="msiMonths"
+                render={({ field }) => (
+                  <FormItem className="space-y-2">
+                    <FormLabel className="text-sm font-medium">¿A meses?</FormLabel>
+                    <FormControl>
+                      <Select
+                        onValueChange={field.onChange}
+                        disabled={disabled}
+                        value={field.value}>
+                        <SelectTrigger className="h-11 w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {MSI_OPTIONS.map((m) => (
+                            <SelectItem key={m} value={m}>
+                              {m === "0" ? "De contado" : `${m} meses sin intereses`}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
+                    <FormDescription>El gasto cuenta completo hoy</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+          </div>
+        )}
 
         <Button
           type="submit"
