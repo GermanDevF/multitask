@@ -22,29 +22,31 @@ export default function DashboardPage() {
   const { data: summary, isLoading: summaryLoading } = useGetHomeSummary();
   const { expenses, isLoading: expensesLoading } = useGetExpenses();
 
-  const streak = useMemo(
-    () => (expensesLoading ? null : currentStreak(expenses.map((e) => e.date), now)),
-    [expenses, expensesLoading, now],
-  );
-  const month = useMemo(() => monthToDate(expenses, now), [expenses, now]);
+  const habits = useMemo(() => {
+    if (expensesLoading) return null;
+    return {
+      streak: currentStreak(expenses.map((e) => e.date), now),
+      month: monthToDate(expenses, now),
+    };
+  }, [expenses, expensesLoading, now]);
 
   return (
     // pb-24 en móvil: el botón flotante de gasto ocupa la esquina inferior derecha.
     <div className="mx-auto w-full max-w-screen-2xl space-y-6 p-4 pb-24 sm:pb-10 lg:p-6">
-      <HomeGreeting now={now} streakDays={streak} />
+      <HomeGreeting now={now} streakDays={habits?.streak ?? null} />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {summaryLoading ? (
           <TileSkeleton className={cn("sm:col-span-2", LOANS_LAYOUT)} />
         ) : (
-          <LoansTile summary={summary ?? null} />
+          summary && <LoansTile summary={summary} />
         )}
-        {expensesLoading ? (
-          <TileSkeleton className={cn("sm:col-span-2", EXPENSES_LAYOUT)} />
+        {habits === null ? (
+          <TileSkeleton className={EXPENSES_LAYOUT} />
         ) : (
           <ExpensesTile
             hasExpenses={expenses.length > 0}
-            currentCents={month.currentCents}
-            deltaPct={month.deltaPct}
+            currentCents={habits.month.currentCents}
+            deltaPct={habits.month.deltaPct}
           />
         )}
         {summaryLoading ? (
@@ -53,10 +55,12 @@ export default function DashboardPage() {
             <TileSkeleton />
           </>
         ) : (
-          <>
-            <OverdueTile overdue={summary?.overdue ?? []} />
-            <UpcomingTile upcoming={summary?.upcoming7d ?? { count: 0, cents: 0 }} />
-          </>
+          summary && (
+            <>
+              <OverdueTile overdue={summary.overdue} />
+              <UpcomingTile upcoming={summary.upcoming7d} />
+            </>
+          )
         )}
       </div>
     </div>

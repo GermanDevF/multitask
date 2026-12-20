@@ -69,6 +69,17 @@ test("monthToDate: mes anterior en 0 da deltaPct null", () => {
   expect(r).toEqual({ currentCents: 500, previousCents: 0, deltaPct: null });
 });
 
+test("monthToDate: cuenta un gasto de hoy posterior a now y excluye mañana", () => {
+  const r = monthToDate(
+    [
+      { amountCents: 700, date: at(2026, 12, 19, 21) },
+      { amountCents: 50, date: at(2026, 12, 20, 0) },
+    ],
+    at(2026, 12, 19, 9),
+  );
+  expect(r.currentCents).toBe(700);
+});
+
 test("monthToDate: excluye gastos del mes anterior después del mismo día", () => {
   const r = monthToDate(
     [

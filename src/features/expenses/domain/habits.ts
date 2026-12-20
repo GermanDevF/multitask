@@ -37,6 +37,7 @@ export function monthToDate(
   const y = n.getFullYear();
   const m = n.getMonth();
   const curStart = new Date(y, m, 1).getTime();
+  const curEnd = new Date(y, m, n.getDate() + 1).getTime(); // exclusive
   const prevStart = new Date(y, m - 1, 1).getTime();
   const prevLastDay = new Date(y, m, 0).getDate();
   const prevDay = Math.min(n.getDate(), prevLastDay);
@@ -45,7 +46,7 @@ export function monthToDate(
   let currentCents = 0;
   let previousCents = 0;
   for (const e of expenses) {
-    if (e.date >= curStart && e.date <= now) currentCents += e.amountCents;
+    if (e.date >= curStart && e.date < curEnd) currentCents += e.amountCents;
     else if (e.date >= prevStart && e.date < prevEnd)
       previousCents += e.amountCents;
   }

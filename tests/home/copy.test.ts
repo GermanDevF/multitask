@@ -18,8 +18,8 @@ test("greetingFor: agrega solo el primer nombre", () => {
 });
 
 test("monthComparisonText: más, menos, igual y sin comparación", () => {
-  expect(monthComparisonText(12.4)).toBe("12% más que el mes pasado");
-  expect(monthComparisonText(-30)).toBe("30% menos que el mes pasado");
-  expect(monthComparisonText(0.3)).toBe("Igual que el mes pasado");
+  expect(monthComparisonText(12.4)).toBe("12% más que a esta fecha el mes pasado");
+  expect(monthComparisonText(-30)).toBe("30% menos que a esta fecha el mes pasado");
+  expect(monthComparisonText(0.3)).toBe("Igual que a esta fecha el mes pasado");
   expect(monthComparisonText(null)).toBeNull();
 });

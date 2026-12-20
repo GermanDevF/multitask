@@ -15,11 +15,11 @@ import type { LoansSummary } from "../../../../convex/lib/home";
 import { monthComparisonText } from "../lib/copy";
 
 const tileAction =
-  "inline-flex h-9 w-fit items-center gap-1.5 rounded-lg px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity hover:opacity-90";
+  "inline-flex h-9 w-fit items-center gap-1.5 rounded-lg px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 hover:underline hover:underline-offset-2";
 
 // En lg (4 columnas) préstamos ocupa 2×2 y gastos 1×2, así las 4 tiles llenan 2 filas sin huecos.
 export const LOANS_LAYOUT = "lg:row-span-2";
-export const EXPENSES_LAYOUT = "lg:col-span-1 lg:row-span-2";
+export const EXPENSES_LAYOUT = "sm:col-span-2 lg:col-span-1 lg:row-span-2";
 
 const formatDay = (ms: number) =>
   new Date(ms).toLocaleDateString("es-MX", { day: "numeric", month: "short" });
@@ -41,10 +41,10 @@ export function TileSkeleton({ className }: { className?: string }) {
   );
 }
 
-export function LoansTile({ summary }: { summary: LoansSummary | null }) {
+export function LoansTile({ summary }: { summary: LoansSummary }) {
   const onNewLoan = useNewLoan((s) => s.onOpen);
 
-  if (!summary || (summary.lentCents === 0 && summary.byLoan.length === 0)) {
+  if (summary.lentCents === 0 && summary.byLoan.length === 0) {
     return (
       <GadgetTile gadget="loans" title="Préstamos" span={2} className={LOANS_LAYOUT}>
         <p className="text-lg font-semibold">Aún no tienes préstamos registrados.</p>
@@ -76,16 +76,23 @@ export function LoansTile({ summary }: { summary: LoansSummary | null }) {
     <GadgetTile gadget="loans" title="Préstamos" span={2} className={LOANS_LAYOUT}>
       <div className="flex flex-col gap-1">
         <span className="text-sm">Por cobrar</span>
-        <CalcBreakdown
-          title="Por cobrar = lo pendiente de cada préstamo"
-          rows={byLoan.map((l) => ({ label: l.debtorName, cents: l.remainingCents }))}
-          totalLabel="Total por cobrar"
-        >
-          <Money cents={pendingCents} size="xl" />
-          <span aria-hidden="true" className="mt-0.5 block text-xs underline underline-offset-2">
-            Ver cálculo
-          </span>
-        </CalcBreakdown>
+        {byLoan.length === 0 ? (
+          <>
+            <Money cents={pendingCents} size="xl" />
+            <span className="text-xs">Estás al corriente: nadie te debe.</span>
+          </>
+        ) : (
+          <CalcBreakdown
+            title="Por cobrar = lo pendiente de cada préstamo"
+            rows={byLoan.map((l) => ({ label: l.debtorName, cents: l.remainingCents }))}
+            totalLabel="Total por cobrar"
+          >
+            <Money cents={pendingCents} size="xl" />
+            <span aria-hidden="true" className="mt-0.5 block text-xs underline underline-offset-2">
+              Ver cálculo
+            </span>
+          </CalcBreakdown>
+        )}
       </div>
       <div className="mt-auto flex flex-col gap-1.5">
         <div
@@ -126,12 +133,12 @@ export function ExpensesTile({ hasExpenses, currentCents, deltaPct }: ExpensesTi
   const comparison = monthComparisonText(deltaPct);
 
   return (
-    <GadgetTile gadget="expenses" title="Gastos del mes" span={2} className={EXPENSES_LAYOUT}>
+    <GadgetTile gadget="expenses" title="Gastos del mes" className={EXPENSES_LAYOUT}>
       {hasExpenses ? (
         <>
           <Money cents={currentCents} size="lg" />
           <p className="text-sm">
-            {comparison ?? (currentCents === 0 ? "Aún sin gastos este mes." : "Tu primer mes con registro.")}
+            {comparison ?? (currentCents === 0 ? "Aún sin gastos este mes." : "Sin gastos comparables del mes pasado.")}
           </p>
         </>
       ) : (
@@ -193,6 +200,7 @@ export function OverdueTile({ overdue }: { overdue: LoansSummary["overdue"] }) {
           <li key={`${o.loanId}-${o.number}`} className="flex flex-col text-sm">
             <Link
               href={`/loans/${o.loanId}/installments`}
+              aria-label={`Recordar a ${o.debtorName}, cuota ${o.number}`}
               className="w-fit rounded-sm font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gadget-overdue-foreground"
             >
               Recordar a {o.debtorName}

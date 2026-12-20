@@ -23,7 +23,7 @@ export function CalcBreakdown({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="rounded-md text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         >
           {children}
           <span className="sr-only"> ver cálculo</span>
