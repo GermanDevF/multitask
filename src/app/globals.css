@@ -25,6 +25,7 @@
   --ring: #4b4bd6;
   --gadget-loans: #5b5bf7;
   --gadget-loans-foreground: #ffffff;
+  --gadget-loans-end: #7c4ddb;
   --gadget-expenses: #1f6f5c;
   --gadget-expenses-foreground: #ffffff;
   --success: #1b7a4a;
@@ -47,7 +48,8 @@
   --sidebar-accent: #e4e4fb;
   --sidebar-accent-foreground: #2a2a8a;
   --sidebar-border: #ddd7cc;
-  --sidebar-ring: #4b4bd6;  --font-sans: Inter, sans-serif;
+  --sidebar-ring: #4b4bd6;
+  --font-sans: Inter, sans-serif;
   --font-serif: Source Serif 4, serif;
   --font-mono: JetBrains Mono, monospace;
   --radius: 1rem;
@@ -96,6 +98,7 @@
   --ring: #8f8fff;
   --gadget-loans: #5b5bf7;
   --gadget-loans-foreground: #ffffff;
+  --gadget-loans-end: #7c4ddb;
   --gadget-expenses: #1f6f5c;
   --gadget-expenses-foreground: #ffffff;
   --success: #7ee2a8;
@@ -118,7 +121,8 @@
   --sidebar-accent: #2a2f42;
   --sidebar-accent-foreground: #e8eaf2;
   --sidebar-border: #2a2f42;
-  --sidebar-ring: #8f8fff;  --font-sans: Inter, sans-serif;
+  --sidebar-ring: #8f8fff;
+  --font-sans: Inter, sans-serif;
   --font-serif: Source Serif 4, serif;
   --font-mono: JetBrains Mono, monospace;
   --radius: 1rem;
@@ -170,6 +174,7 @@
   --color-chart-5: var(--chart-5);
   --color-gadget-loans: var(--gadget-loans);
   --color-gadget-loans-foreground: var(--gadget-loans-foreground);
+  --color-gadget-loans-end: var(--gadget-loans-end);
   --color-gadget-expenses: var(--gadget-expenses);
   --color-gadget-expenses-foreground: var(--gadget-expenses-foreground);
   --color-success: var(--success);

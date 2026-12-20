@@ -13,7 +13,8 @@ Definidos en `src/app/globals.css` y expuestos como utilidades Tailwind (`bg-gad
 | `--border` | Bordes | `#2a2f42` | `#ddd7cc` |
 | `--primary` | Acción principal | `#5b5bf7` | `#4b4bd6` |
 | `--destructive` | Fondo de acciones destructivas | `#b4532a` | `#b4532a` |
-| `--gadget-loans` | Gadget préstamos/deudores | `#5b5bf7` → violeta `#8b5cf6` (gradiente en `GadgetTile`) | `#5b5bf7` |
+| `--gadget-loans` | Gadget préstamos/deudores (inicio del gradiente y fondo base de `GadgetTile`) | `#5b5bf7` (4.90:1 con blanco) | `#5b5bf7` |
+| `--gadget-loans-end` | Fin del gradiente de préstamos | `#7c4ddb` (5.33:1 con blanco) | `#7c4ddb` |
 | `--gadget-expenses` | Gadget gastos | `#1f6f5c` | `#1f6f5c` |
 | `--success` | Pagado, cuadra | `#7ee2a8` | `#1b7a4a` |
 | `--warning` | Por vencer | `#ffb27a` (fg `#3a2414`) | `#9a4a0a` |
@@ -48,7 +49,7 @@ En `src/components/gadgets/`:
 - `formatMXN(cents: number): string` (en `src/lib/money.ts`): único formateador de dinero.
 - `<Money cents size? className? />`: monto formateado, siempre `tabular-nums`. `size`: `"sm" | "md" | "lg" | "xl"`.
 - `<GadgetTile gadget title href? span?>children</GadgetTile>`: bloque de la cuadrícula. `gadget`: `"loans" | "expenses"` (fondo del token del gadget). `span`: `1 | 2` columnas.
-- `<VerifiedBadge />`: "● cuentas verificadas" (success) o "algo no cuadra" (danger), con popover que lista los problemas. Lee `api.verification.check`; nunca muestra verde sin comprobar.
+- `<VerifiedBadge />`: "● cuentas verificadas" (success) o "algo no cuadra" (danger), con popover que lista los problemas (cada uno enlaza al detalle del préstamo). Lee `api.verification.check`; nunca muestra verde sin comprobar: sin sesión (`null`) no muestra nada.
 - `<CalcBreakdown title rows={[{ label, cents }]} totalLabel>trigger</CalcBreakdown>`: popover "ver cálculo" con las filas y su suma.
 
 Próximamente (plan 2): `QuickExpenseButton`, `Celebration`.

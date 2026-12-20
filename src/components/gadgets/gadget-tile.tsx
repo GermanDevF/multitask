@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const GADGETS = {
   loans:
-    "bg-linear-to-br from-gadget-loans to-[oklch(from_var(--gadget-loans)_l_c_calc(h+25))] text-gadget-loans-foreground",
+    "bg-gadget-loans bg-linear-to-br from-gadget-loans to-gadget-loans-end text-gadget-loans-foreground",
   expenses: "bg-gadget-expenses text-gadget-expenses-foreground",
 } as const;
 
@@ -32,7 +32,7 @@ export function GadgetTile({
   );
   const content = (
     <>
-      <h2 className="text-sm font-medium opacity-90">{title}</h2>
+      <h2 className="text-sm font-medium">{title}</h2>
       {children}
     </>
   );
