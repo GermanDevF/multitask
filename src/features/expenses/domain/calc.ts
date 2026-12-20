@@ -101,13 +101,3 @@ export function calculateBalances(
 
   return balances;
 }
-
-/** Formatea centavos como moneda. */
-export function formatCents(cents: number, currency: string): string {
-  return new Intl.NumberFormat("es-MX", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(cents / 100);
-}

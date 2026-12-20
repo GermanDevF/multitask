@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
+import { Money } from "@/components/gadgets/money";
 import { Button } from "@/components/ui/button";
 import { DataTableColumnHeader } from "@/components/data-table-column-header";
 import { useConfirm } from "@/hooks/use-confirm";
@@ -12,15 +13,6 @@ import { DataTableFeatures } from "@/lib/table-features";
 import { Doc } from "../../../../convex/_generated/dataModel";
 import { useRemoveExpense } from "../api/use-remove-expense";
 import { CATEGORY_LABELS, ExpenseCategory } from "../schemas/expense";
-
-function formatCurrency(cents: number, currency: string): string {
-  return new Intl.NumberFormat("es-MX", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(cents / 100);
-}
 
 function formatDate(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString("es-MX", {
@@ -99,9 +91,7 @@ export const expenseColumns: ColumnDef<DataTableFeatures, Doc<"expenses">>[] = [
       <DataTableColumnHeader column={column} title="Monto" />
     ),
     cell: ({ row }) => (
-      <span className="font-medium text-sm">
-        {formatCurrency(row.original.amountCents, row.original.currency)}
-      </span>
+      <Money cents={row.original.amountCents} size="sm" />
     ),
   },
   {
@@ -115,18 +105,6 @@ export const expenseColumns: ColumnDef<DataTableFeatures, Doc<"expenses">>[] = [
         {CATEGORY_LABELS[row.original.category as ExpenseCategory] ??
           row.original.category}
       </Badge>
-    ),
-  },
-  {
-    accessorKey: "currency",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Moneda" />
-    ),
-    meta: { className: "hidden lg:table-cell" },
-    cell: ({ row }) => (
-      <span className="text-sm text-muted-foreground">
-        {row.original.currency}
-      </span>
     ),
   },
   {
