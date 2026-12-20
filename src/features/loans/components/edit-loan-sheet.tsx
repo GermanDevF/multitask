@@ -21,14 +21,14 @@ import { Id } from "../../../../convex/_generated/dataModel";
 export function EditLoanSheet() {
   const { isOpen, id, onClose } = useOpenLoan();
   const { mutate, isPending } = useEditLoan();
-  const { data, isLoading: isLoadingLoan } = useGetLoan({ id });
+  const { data: loanData, isLoading: isLoadingLoan } = useGetLoan({ id });
   const isLoading = useMemo(
     () => isLoadingLoan || isPending,
     [isLoadingLoan, isPending]
   );
 
   const defaultValues = useMemo(() => {
-    if (!id || !data) {
+    if (!id || !loanData) {
       return {
         debtorId: "",
         amount: "",
@@ -40,27 +40,27 @@ export function EditLoanSheet() {
       };
     }
     // Convertir centavos a moneda para mostrar en el formulario
-    const amountInCurrency = data.loan.principalCents
-      ? (data.loan.principalCents / 100).toFixed(2)
+    const amountInCurrency = loanData.loan.principalCents
+      ? (loanData.loan.principalCents / 100).toFixed(2)
       : "";
 
     return {
-      debtorId: data.loan.debtorId ?? "",
+      debtorId: loanData.loan.debtorId ?? "",
       amount: amountInCurrency,
-      startDate: data.loan.startDate
-        ? msToDateInput(data.loan.startDate)
+      startDate: loanData.loan.startDate
+        ? msToDateInput(loanData.loan.startDate)
         : "",
-      firstDueDate: data.loan.firstDueDate
-        ? msToDateInput(data.loan.firstDueDate)
+      firstDueDate: loanData.loan.firstDueDate
+        ? msToDateInput(loanData.loan.firstDueDate)
         : "",
-      installmentsCount: data.loan.installmentsCount ?? "",
-      frequency: (data.loan.frequency ?? "WEEKLY") as
+      installmentsCount: loanData.loan.installmentsCount ?? "",
+      frequency: (loanData.loan.frequency ?? "WEEKLY") as
         | "WEEKLY"
         | "BIWEEKLY"
         | "MONTHLY",
-      notes: data.loan.notes ?? "",
+      notes: loanData.loan.notes ?? "",
     };
-  }, [id, data]);
+  }, [id, loanData]);
 
   const handleSubmit = useCallback(
     async (data: LoanFormInput) => {
@@ -69,15 +69,30 @@ export function EditLoanSheet() {
         return;
       }
 
+      // Con pagos, conservar el calendario almacenado tal cual (sin normalizar).
+      const stored = loanData?.loan;
+      const schedule =
+        loanData?.hasPayments && stored
+          ? {
+              principalCents: stored.principalCents,
+              startDate: stored.startDate,
+              firstDueDate: stored.firstDueDate,
+              installmentsCount: stored.installmentsCount,
+              frequency: stored.frequency,
+            }
+          : {
+              principalCents: moneyToCents(data.amount),
+              startDate: dateInputToMs(data.startDate),
+              firstDueDate: dateInputToMs(data.firstDueDate),
+              installmentsCount: Number(data.installmentsCount),
+              frequency: data.frequency,
+            };
+
       mutate(
         {
           id: id!,
           debtorId: data.debtorId as Id<"debtors">,
-          principalCents: moneyToCents(data.amount),
-          startDate: dateInputToMs(data.startDate),
-          firstDueDate: dateInputToMs(data.firstDueDate),
-          installmentsCount: Number(data.installmentsCount),
-          frequency: data.frequency,
+          ...schedule,
           notes: data.notes?.trim() ? data.notes.trim() : undefined,
         },
         {
@@ -94,7 +109,7 @@ export function EditLoanSheet() {
         }
       );
     },
-    [mutate, id, onClose]
+    [mutate, id, onClose, loanData]
   );
 
   return (
@@ -122,7 +137,7 @@ export function EditLoanSheet() {
               defaultValues={defaultValues}
               onSubmit={handleSubmit}
               loading={isLoading}
-              lockSchedule={data?.hasPayments}
+              lockSchedule={loanData?.hasPayments}
             />
           )}
         </div>
