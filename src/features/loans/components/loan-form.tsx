@@ -61,6 +61,7 @@ type LoanFormProps = {
   onSubmit: (data: LoanFormInput) => void;
   disabled?: boolean;
   loading?: boolean;
+  lockSchedule?: boolean;
 };
 
 export function LoanForm({
@@ -69,6 +70,7 @@ export function LoanForm({
   onSubmit,
   disabled,
   loading,
+  lockSchedule,
 }: LoanFormProps) {
   const form = useForm<LoanFormInput>({
     resolver: zodResolver(loanFormSchema),
@@ -146,6 +148,14 @@ export function LoanForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
+        {lockSchedule && (
+          <div
+            role="status"
+            className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+            Este préstamo ya tiene pagos; solo puedes cambiar el deudor y las
+            notas.
+          </div>
+        )}
         {/* Sección: Información básica */}
         <div className="space-y-4">
           <div>
@@ -204,7 +214,7 @@ export function LoanForm({
                     <CurrencyInput
                       {...field}
                       placeholder="0.00"
-                      disabled={disabled}
+                      disabled={disabled || lockSchedule}
                       value={field.value}
                       onChange={field.onChange}
                       onChangeValue={(value) =>
@@ -245,7 +255,7 @@ export function LoanForm({
                     <DatePicker
                       {...field}
                       onChange={field.onChange}
-                      disabled={disabled}
+                      disabled={disabled || lockSchedule}
                       value={field.value ? new Date(field.value) : undefined}
                     />
                   </FormControl>
@@ -269,7 +279,7 @@ export function LoanForm({
                       {...field}
                       onChange={field.onChange}
                       value={field.value ? new Date(field.value) : undefined}
-                      disabled={disabled}
+                      disabled={disabled || lockSchedule}
                     />
                   </FormControl>
                   <FormDescription>
@@ -315,7 +325,7 @@ export function LoanForm({
                       onBlur={field.onBlur}
                       name={field.name}
                       ref={field.ref}
-                      disabled={disabled}
+                      disabled={disabled || lockSchedule}
                       className="h-11 transition-all"
                       placeholder="12"
                     />
@@ -337,7 +347,7 @@ export function LoanForm({
                     <Select
                       {...field}
                       onValueChange={field.onChange}
-                      disabled={disabled}
+                      disabled={disabled || lockSchedule}
                       value={field.value}>
                       <SelectTrigger className="h-11 w-full">
                         <SelectValue placeholder="Selecciona frecuencia" />

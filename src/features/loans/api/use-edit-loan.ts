@@ -6,7 +6,7 @@ import { Doc, Id } from "../../../../convex/_generated/dataModel";
 
 type ReturnType = {
   id: Id<"loans">;
-  fullName: string;
+  debtorId: Id<"debtors">;
   principalCents: number;
   startDate: number;
   firstDueDate: number;
@@ -49,6 +49,8 @@ export const useEditLoan = () => {
 
         const response = await mutation({
           loanId: values.id,
+          debtorId: values.debtorId,
+          notes: values.notes,
           principalCents: values.principalCents,
           startDate: values.startDate,
           firstDueDate: values.firstDueDate,

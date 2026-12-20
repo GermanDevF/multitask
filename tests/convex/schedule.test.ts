@@ -1,6 +1,7 @@
 import { test, expect } from "vitest";
 import {
   buildSchedule,
+  scheduleChanged,
   dueDateFor,
   splitPrincipal,
 } from "../../convex/lib/schedule";
@@ -55,4 +56,11 @@ test("buildSchedule numera desde 1 y suma el capital", () => {
   });
   expect(s.map((x) => x.number)).toEqual([1, 2, 3]);
   expect(s.map((x) => x.amountCents)).toEqual([3334, 3333, 3333]);
+});
+
+test("scheduleChanged detecta cambios solo en campos de calendario", () => {
+  const base = { principalCents: 10000, installmentsCount: 3, frequency: "WEEKLY" as const, startDate: 1, firstDueDate: 2 };
+  expect(scheduleChanged(base, { ...base })).toBe(false);
+  expect(scheduleChanged(base, { ...base, principalCents: 10001 })).toBe(true);
+  expect(scheduleChanged(base, { ...base, firstDueDate: 3 })).toBe(true);
 });

@@ -52,3 +52,24 @@ export function buildSchedule(input: {
     })
   );
 }
+
+export type ScheduleFields = {
+  principalCents: number;
+  installmentsCount: number;
+  frequency: Frequency;
+  startDate: number;
+  firstDueDate: number;
+};
+
+export function scheduleChanged(
+  current: ScheduleFields,
+  next: ScheduleFields
+): boolean {
+  return (
+    current.principalCents !== next.principalCents ||
+    current.installmentsCount !== next.installmentsCount ||
+    current.frequency !== next.frequency ||
+    current.startDate !== next.startDate ||
+    current.firstDueDate !== next.firstDueDate
+  );
+}

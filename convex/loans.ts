@@ -1,7 +1,9 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { buildSchedule } from "./lib/schedule";
+import { buildSchedule, scheduleChanged } from "./lib/schedule";
+import type { QueryCtx } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
 
 function validateLoanAmounts(principalCents: number, installmentsCount: number) {
   if (!Number.isInteger(principalCents) || principalCents <= 0) {
@@ -14,6 +16,19 @@ function validateLoanAmounts(principalCents: number, installmentsCount: number) 
   ) {
     throw new Error("El número de cuotas debe ser un entero entre 1 y 1000");
   }
+}
+
+async function loanHasPayments(ctx: QueryCtx, loanId: Id<"loans">) {
+  const installments = await ctx.db
+    .query("installments")
+    .withIndex("by_loan", (q) => q.eq("loanId", loanId))
+    .collect();
+  if (installments.some((i) => i.paidCents > 0)) return true;
+  const payment = await ctx.db
+    .query("payments")
+    .withIndex("by_loan", (q) => q.eq("loanId", loanId))
+    .first();
+  return payment !== null;
 }
 
 export const createLoanWithInstallments = mutation({
@@ -88,6 +103,8 @@ export const createLoanWithInstallments = mutation({
 export const updateLoan = mutation({
   args: {
     loanId: v.id("loans"),
+    debtorId: v.id("debtors"),
+    notes: v.optional(v.string()),
     principalCents: v.number(),
     startDate: v.number(),
     firstDueDate: v.number(),
@@ -105,23 +122,73 @@ export const updateLoan = mutation({
     validateLoanAmounts(args.principalCents, args.installmentsCount);
 
     const loan = await ctx.db.get(args.loanId);
-
     if (!loan) throw new Error("Préstamo no encontrado");
-
     if (loan.userId !== userId) throw new Error("Prohibido");
 
+    const debtor = await ctx.db.get(args.debtorId);
+    if (!debtor) throw new Error("Deudor no encontrado");
+    if (debtor.userId !== userId) throw new Error("Prohibido");
+
+    const changed = scheduleChanged(loan, args);
+    const now = Date.now();
+
+    if (!changed) {
+      await ctx.db.patch(args.loanId, {
+        debtorId: args.debtorId,
+        notes: args.notes,
+        updatedAt: now,
+      });
+      return await ctx.db.get(args.loanId);
+    }
+
+    if (await loanHasPayments(ctx, args.loanId)) {
+      throw new Error(
+        "Este préstamo ya tiene pagos: solo puedes cambiar el deudor y las notas"
+      );
+    }
+
+    const existing = await ctx.db
+      .query("installments")
+      .withIndex("by_loan", (q) => q.eq("loanId", args.loanId))
+      .collect();
+    for (const installment of existing) {
+      await ctx.db.delete(installment._id);
+    }
+
+    const schedule = buildSchedule({
+      principalCents: args.principalCents,
+      installmentsCount: args.installmentsCount,
+      frequency: args.frequency,
+      firstDueDate: args.firstDueDate,
+    });
+    for (const item of schedule) {
+      await ctx.db.insert("installments", {
+        userId,
+        loanId: args.loanId,
+        number: item.number,
+        dueDate: item.dueDate,
+        amountCents: item.amountCents,
+        paidCents: 0,
+        status: "PENDING",
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
     await ctx.db.patch(args.loanId, {
+      debtorId: args.debtorId,
+      notes: args.notes,
       principalCents: args.principalCents,
       startDate: args.startDate,
       firstDueDate: args.firstDueDate,
       installmentsCount: args.installmentsCount,
       frequency: args.frequency,
+      updatedAt: now,
     });
 
     return await ctx.db.get(args.loanId);
   },
 });
-
 export const deleteLoan = mutation({
   args: {
     loanId: v.id("loans"),
@@ -164,7 +231,8 @@ export const getLoan = query({
       .query("installments")
       .withIndex("by_loan", (q) => q.eq("loanId", args.loanId))
       .collect();
-    return { loan, installments };
+    const hasPayments = await loanHasPayments(ctx, args.loanId);
+    return { loan, installments, hasPayments };
   },
 });
 

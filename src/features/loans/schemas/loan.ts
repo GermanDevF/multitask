@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+import { dateInputToMs } from "@/lib/utils";
+
+/** Medianoche local en ms, tanto para "YYYY-MM-DD" como para Date. */
+function localDayMs(v: string | Date): number {
+  if (typeof v === "string") return dateInputToMs(v);
+  return new Date(v.getFullYear(), v.getMonth(), v.getDate()).getTime();
+}
+
 const dateField = (message: string) =>
   z
     .union([z.string().min(1, message), z.date({ error: message })], {
@@ -30,9 +38,7 @@ export const loanFormSchema = z
   .refine(
     (data) => {
       if (!data.startDate || !data.firstDueDate) return true;
-      const start = new Date(data.startDate);
-      const firstDue = new Date(data.firstDueDate);
-      return firstDue >= start;
+      return localDayMs(data.firstDueDate) >= localDayMs(data.startDate);
     },
     {
       message:

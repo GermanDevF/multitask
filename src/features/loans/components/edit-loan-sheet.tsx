@@ -15,18 +15,16 @@ import { useGetLoan } from "../api/use-get-loan";
 import { LoanFormInput } from "../schemas/loan";
 import { LoanForm } from "./loan-form";
 import { useEditLoan } from "../api/use-edit-loan";
-import { dateInputToMs, moneyToCents } from "@/lib/utils";
-import { useGetDebtor } from "@/features/debtors/api/use-get-debtor";
+import { dateInputToMs, moneyToCents, msToDateInput } from "@/lib/utils";
+import { Id } from "../../../../convex/_generated/dataModel";
 
 export function EditLoanSheet() {
   const { isOpen, id, onClose } = useOpenLoan();
   const { mutate, isPending } = useEditLoan();
   const { data, isLoading: isLoadingLoan } = useGetLoan({ id });
-  const debtorId = data?.loan.debtorId ?? null;
-  const { debtor, isLoading: isLoadingDebtor } = useGetDebtor({ id: debtorId });
   const isLoading = useMemo(
-    () => isLoadingLoan || isLoadingDebtor || isPending,
-    [isLoadingLoan, isLoadingDebtor, isPending]
+    () => isLoadingLoan || isPending,
+    [isLoadingLoan, isPending]
   );
 
   const defaultValues = useMemo(() => {
@@ -50,10 +48,10 @@ export function EditLoanSheet() {
       debtorId: data.loan.debtorId ?? "",
       amount: amountInCurrency,
       startDate: data.loan.startDate
-        ? new Date(data.loan.startDate).toISOString().split("T")[0]
+        ? msToDateInput(data.loan.startDate)
         : "",
       firstDueDate: data.loan.firstDueDate
-        ? new Date(data.loan.firstDueDate).toISOString().split("T")[0]
+        ? msToDateInput(data.loan.firstDueDate)
         : "",
       installmentsCount: data.loan.installmentsCount ?? "",
       frequency: (data.loan.frequency ?? "WEEKLY") as
@@ -66,15 +64,15 @@ export function EditLoanSheet() {
 
   const handleSubmit = useCallback(
     async (data: LoanFormInput) => {
-      if (!debtor?.fullName) {
-        toast.error("Error: No se pudo obtener la información del deudor");
+      if (!data.debtorId) {
+        toast.error("Selecciona un deudor");
         return;
       }
 
       mutate(
         {
           id: id!,
-          fullName: debtor.fullName,
+          debtorId: data.debtorId as Id<"debtors">,
           principalCents: moneyToCents(data.amount),
           startDate: dateInputToMs(data.startDate),
           firstDueDate: dateInputToMs(data.firstDueDate),
@@ -96,7 +94,7 @@ export function EditLoanSheet() {
         }
       );
     },
-    [mutate, id, onClose, debtor]
+    [mutate, id, onClose]
   );
 
   return (
@@ -124,6 +122,7 @@ export function EditLoanSheet() {
               defaultValues={defaultValues}
               onSubmit={handleSubmit}
               loading={isLoading}
+              lockSchedule={data?.hasPayments}
             />
           )}
         </div>
