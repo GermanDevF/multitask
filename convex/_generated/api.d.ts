@@ -19,6 +19,7 @@ import type * as schema_installments from "../schema/installments.js";
 import type * as schema_loans from "../schema/loans.js";
 import type * as schema_payments from "../schema/payments.js";
 import type * as users from "../users.js";
+import type * as verification from "../verification.js";
 
 import type {
   ApiFromModules,
@@ -38,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   "schema/loans": typeof schema_loans;
   "schema/payments": typeof schema_payments;
   users: typeof users;
+  verification: typeof verification;
 }>;
 
 /**
