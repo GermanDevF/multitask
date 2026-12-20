@@ -14,7 +14,7 @@ import {
 const data = {
   navMain: [
     {
-      title: "Panel",
+      title: "Inicio",
       url: "/dashboard",
       icon: LayoutDashboardIcon,
     },

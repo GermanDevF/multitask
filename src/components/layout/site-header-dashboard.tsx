@@ -17,7 +17,7 @@ export function SiteHeader() {
         />
 
         <Link href="/dashboard" className="text-sm font-medium tracking-tight">
-          Dashboard
+          Inicio
         </Link>
 
         <div className="ml-auto flex items-center gap-2">
