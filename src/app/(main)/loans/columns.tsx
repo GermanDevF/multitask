@@ -5,6 +5,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { DataTableColumnHeader } from "@/components/data-table-column-header";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DataTableFeatures } from "@/lib/table-features";
 
 import { Doc } from "../../../../convex/_generated/dataModel";
 import { Actions } from "./actions";
@@ -97,7 +98,7 @@ type LoanWithDebtor = Doc<"loans"> & {
   installments?: Array<Doc<"installments">>;
 };
 
-export const columns: ColumnDef<LoanWithDebtor>[] = [
+export const columns: ColumnDef<DataTableFeatures, LoanWithDebtor>[] = [
   {
     id: "select",
     header: ({ table }) => (

@@ -1,10 +1,10 @@
-import { FaGithub } from "react-icons/fa";
-import { FcGoogle } from "react-icons/fc";
-
-import { useAuthActions } from "@convex-dev/auth/react";
+import { useSignInWithEmailPassword } from "@convex-dev/auth/methods/email-password/react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+
+import { api } from "../../../../convex/_generated/api";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -23,10 +23,10 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
 import { FormError } from "@/components/form-error";
 
 import { PasswordInput } from "@/features/auth/components/password-input";
+import { getAuthErrorMessage } from "@/features/auth/lib/auth-errors";
 import { SignInFormData, signInSchema } from "@/features/auth/schemas/sign-in";
 import { SignInFlow } from "@/features/auth/types";
 
@@ -40,8 +40,8 @@ interface SignInCardProps {
 }
 
 export const SignInCard = ({ onSignInFlowChange }: SignInCardProps) => {
-  const authActions = useAuthActions();
-  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+  const { signIn, pending } = useSignInWithEmailPassword(api.auth);
   const [error, setError] = useState<string>("");
 
   const form = useForm<SignInFormData>({
@@ -49,24 +49,16 @@ export const SignInCard = ({ onSignInFlowChange }: SignInCardProps) => {
     defaultValues,
   });
 
-  const handleProviderSignIn = (value: "google" | "github") => {
-    startTransition(async () => {
-      await authActions.signIn(value);
-    });
-  };
+  const onPasswordSignIn = async (data: SignInFormData) => {
+    setError("");
+    const result = await signIn({ email: data.email, password: data.password });
 
-  const onPasswordSignIn = (data: SignInFormData) => {
-    startTransition(() => {
-      authActions
-        .signIn("password", {
-          email: data.email,
-          password: data.password,
-          flow: "signIn",
-        })
-        .catch(() => {
-          setError("Invalid email or password");
-        });
-    });
+    if (result.status === "error") {
+      setError(getAuthErrorMessage(result.userError));
+      return;
+    }
+
+    router.replace("/dashboard");
   };
 
   return (
@@ -101,7 +93,8 @@ export const SignInCard = ({ onSignInFlowChange }: SignInCardProps) => {
                       {...field}
                       placeholder="email@example.com"
                       type="email"
-                      disabled={isPending}
+                      autoComplete="username"
+                      disabled={pending}
                       className="h-11 transition-all"
                     />
                   </FormControl>
@@ -114,11 +107,24 @@ export const SignInCard = ({ onSignInFlowChange }: SignInCardProps) => {
               name="password"
               render={({ field }) => (
                 <FormItem className="space-y-2">
-                  <FormLabel className="text-sm font-medium">
-                    Contraseña
-                  </FormLabel>
+                  <div className="flex items-center justify-between">
+                    <FormLabel className="text-sm font-medium">
+                      Contraseña
+                    </FormLabel>
+                    <button
+                      type="button"
+                      className="text-primary text-sm font-medium transition-all hover:underline"
+                      onClick={() => onSignInFlowChange("forgotPassword")}>
+                      ¿Olvidaste tu contraseña?
+                    </button>
+                  </div>
                   <FormControl>
-                    <PasswordInput {...field} className="h-11 transition-all" />
+                    <PasswordInput
+                      {...field}
+                      autoComplete="current-password"
+                      disabled={pending}
+                      className="h-11 transition-all"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -127,45 +133,11 @@ export const SignInCard = ({ onSignInFlowChange }: SignInCardProps) => {
             <Button
               type="submit"
               className="h-11 w-full text-base font-medium transition-all"
-              disabled={isPending}>
-              {isPending ? "Iniciando sesión..." : "Iniciar sesión"}
+              disabled={pending}>
+              {pending ? "Iniciando sesión..." : "Iniciar sesión"}
             </Button>
           </form>
         </Form>
-
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <Separator className="w-full" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-card text-muted-foreground px-2">
-              O continuar con
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <Button
-            variant="outline"
-            disabled={isPending}
-            className="group hover:bg-accent/50 relative h-11 w-full transition-all disabled:cursor-not-allowed disabled:opacity-50"
-            size="lg"
-            type="button"
-            onClick={() => handleProviderSignIn("google")}>
-            <FcGoogle className="absolute left-4 size-5" />
-            <span className="ml-2">Continuar con Google</span>
-          </Button>
-          <Button
-            variant="outline"
-            disabled={isPending}
-            className="group hover:bg-accent/50 relative h-11 w-full transition-all disabled:cursor-not-allowed disabled:opacity-50"
-            size="lg"
-            type="button"
-            onClick={() => handleProviderSignIn("github")}>
-            <FaGithub className="absolute left-4 size-5" />
-            <span className="ml-2">Continuar con Github</span>
-          </Button>
-        </div>
       </CardContent>
 
       <div className="border-t px-6 pt-4 pb-6">

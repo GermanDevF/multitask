@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DataTableColumnHeader } from "@/components/data-table-column-header";
 import { useConfirm } from "@/hooks/use-confirm";
+import { DataTableFeatures } from "@/lib/table-features";
 
 import { Doc } from "../../../../convex/_generated/dataModel";
 import { useRemoveExpense } from "../api/use-remove-expense";
@@ -53,7 +54,8 @@ function DeleteAction({ id }: { id: Doc<"expenses">["_id"] }) {
         variant="ghost"
         className="text-destructive hover:text-destructive"
         disabled={isPending}
-        onClick={handleDelete}>
+        onClick={handleDelete}
+        aria-label="Eliminar gasto">
         <Trash2 className="size-4" />
       </Button>
       <ConfirmDialog />
@@ -61,7 +63,7 @@ function DeleteAction({ id }: { id: Doc<"expenses">["_id"] }) {
   );
 }
 
-export const expenseColumns: ColumnDef<Doc<"expenses">>[] = [
+export const expenseColumns: ColumnDef<DataTableFeatures, Doc<"expenses">>[] = [
   {
     accessorKey: "date",
     header: ({ column }) => (

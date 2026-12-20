@@ -1,4 +1,4 @@
-import { Table } from "@tanstack/react-table";
+import { ReactTable, RowData } from "@tanstack/react-table";
 import {
   ChevronLeft,
   ChevronRight,
@@ -15,17 +15,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { DataTableFeatures } from "@/lib/table-features";
 
-interface DataTablePaginationProps<TData> {
-  table: Table<TData>;
+interface DataTablePaginationProps<TData extends RowData> {
+  table: ReactTable<DataTableFeatures, TData>;
   pageSizeOptions?: number[];
 }
 
-export function DataTablePagination<TData>({
+export function DataTablePagination<TData extends RowData>({
   table,
   pageSizeOptions = [8, 16, 32, 64, 128, 256],
 }: DataTablePaginationProps<TData>) {
-  const { pageIndex, pageSize } = table.getState().pagination;
+  const { pageIndex, pageSize } = table.state.pagination;
   const pageCount = table.getPageCount();
   const totalRows = table.getFilteredRowModel().rows.length;
   const selectedRowsCount = table.getFilteredSelectedRowModel().rows.length;
@@ -119,8 +120,8 @@ export function DataTablePagination<TData>({
             className="size-8"
             onClick={() => table.previousPage()}
             disabled={!canPreviousPage}
-            aria-label="Go to previous page"
-            title="Previous page">
+            aria-label="Página anterior"
+            title="Página anterior">
             <ChevronLeft className="size-4" />
           </Button>
           <Button

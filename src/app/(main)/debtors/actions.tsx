@@ -49,7 +49,10 @@ export const Actions = ({ id }: Props) => {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="size-8 p-0">
+          <Button
+            variant="ghost"
+            className="size-8 p-0"
+            aria-label="Acciones del deudor">
             <MoreHorizontal className="size-4" />
           </Button>
         </DropdownMenuTrigger>

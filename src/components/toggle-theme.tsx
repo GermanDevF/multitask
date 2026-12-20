@@ -287,6 +287,7 @@ export const ToggleTheme = ({
       <button
         ref={buttonRef}
         onClick={toggleTheme}
+        aria-label={isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
         className={cn(
           "p-2 rounded-full transition-colors duration-300",
           isDark ? "hover:text-amber-400" : "hover:text-blue-500",

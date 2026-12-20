@@ -2,6 +2,7 @@
 
 import { useAuthActions } from "@convex-dev/auth/react";
 import { LogOut, User as UserIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { JSX, useCallback } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -44,12 +45,14 @@ import { useCurrentUser } from "@/features/auth/api/use-current-user";
  * @returns {JSX.Element | null} El componente del botón de usuario o null si no hay usuario autenticado
  */
 export const UserButton = (): JSX.Element | null => {
+  const router = useRouter();
   const { signOut } = useAuthActions();
   const { user, isLoading } = useCurrentUser();
 
-  const handleSignOut = useCallback(() => {
-    signOut();
-  }, [signOut]);
+  const handleSignOut = useCallback(async () => {
+    await signOut();
+    router.replace("/auth");
+  }, [signOut, router]);
 
   // Mostrar skeleton mientras carga
   if (isLoading) {

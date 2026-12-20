@@ -3,12 +3,10 @@ import {
   ColumnDef,
   ColumnFiltersState,
   flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
+  RowData,
+  RowSelectionState,
   SortingState,
-  useReactTable,
+  useTable,
 } from "@tanstack/react-table";
 import { FileSearch, Loader2 } from "lucide-react";
 import React from "react";
@@ -22,16 +20,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { dataTableFeatures, DataTableFeatures } from "@/lib/table-features";
 import { cn } from "@/lib/utils";
 
-declare module "@tanstack/react-table" {
-  interface ColumnMeta<TData, TValue> {
-    className?: string;
-  }
-}
-
-interface DataTableProps<TData, TValue> {
-  columns: ColumnDef<TData, TValue>[];
+interface DataTableProps<TData extends RowData> {
+  columns: ColumnDef<DataTableFeatures, TData>[];
   data: TData[];
   loading: boolean;
   onEdit: (row: TData) => void;
@@ -41,29 +34,26 @@ interface DataTableProps<TData, TValue> {
   emptyDescription?: string;
 }
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends RowData>({
   columns,
   data,
   loading,
   onEdit,
   loadingLabel = "Cargando…",
   emptyDescription = "No hay datos para mostrar.",
-}: DataTableProps<TData, TValue>) {
+}: DataTableProps<TData>) {
   const [ sorting, setSorting ] = React.useState<SortingState>([]);
   const [ columnFilters, setColumnFilters ] = React.useState<ColumnFiltersState>(
     []
   );
-  const [ rowSelection, setRowSelection ] = React.useState({});
+  const [ rowSelection, setRowSelection ] = React.useState<RowSelectionState>({});
 
-  const table = useReactTable({
+  const table = useTable({
+    features: dataTableFeatures,
     data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
     onColumnFiltersChange: setColumnFilters,
-    getFilteredRowModel: getFilteredRowModel(),
     onRowSelectionChange: setRowSelection,
     initialState: {
       pagination: {

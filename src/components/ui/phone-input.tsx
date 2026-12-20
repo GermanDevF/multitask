@@ -269,11 +269,9 @@ const CountrySelectOption = ({
 const FlagComponent = ({ country, countryName }: RPNInput.FlagProps) => {
   const Flag = flags[country];
 
-  if (!Flag) return null;
-
   return (
     <span className="bg-foreground/20 flex h-4 w-6 overflow-hidden rounded-sm [&_svg:not([class*='size-'])]:size-full">
-      <Flag title={countryName} />
+      {Flag && <Flag title={countryName} />}
     </span>
   );
 };

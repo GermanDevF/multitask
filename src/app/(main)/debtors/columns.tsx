@@ -5,12 +5,13 @@ import { formatPhoneNumber } from "react-phone-number-input";
 import { Checkbox } from "@/components/ui/checkbox";
 
 import { DataTableColumnHeader } from "@/components/data-table-column-header";
+import { DataTableFeatures } from "@/lib/table-features";
 
 import { Actions } from "./actions";
 
 import { Doc } from "../../../../convex/_generated/dataModel";
 
-export const columns: ColumnDef<Doc<"debtors">>[] = [
+export const columns: ColumnDef<DataTableFeatures, Doc<"debtors">>[] = [
   {
     id: "select",
     header: ({ table }) => (

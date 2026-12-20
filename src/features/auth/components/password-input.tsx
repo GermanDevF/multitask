@@ -22,7 +22,7 @@ const PasswordInput = forwardRef<
         className="text-muted-foreground hover:text-primary focus:ring-primary absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-1 transition-colors focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:pointer-events-none"
         onClick={() => setShowPassword((prev) => !prev)}
         disabled={rest.disabled}
-        aria-label={showPassword ? "Hide password" : "Show password"}
+        aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
         aria-live="polite">
         {showPassword ? (
           <Eye className="text-muted-foreground size-4" />

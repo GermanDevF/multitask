@@ -11,7 +11,6 @@
 import type * as auth from "../auth.js";
 import type * as debtors from "../debtors.js";
 import type * as expenses from "../expenses.js";
-import type * as http from "../http.js";
 import type * as loans from "../loans.js";
 import type * as schema_debtors from "../schema/debtors.js";
 import type * as schema_expenses from "../schema/expenses.js";
@@ -31,7 +30,6 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   debtors: typeof debtors;
   expenses: typeof expenses;
-  http: typeof http;
   loans: typeof loans;
   "schema/debtors": typeof schema_debtors;
   "schema/expenses": typeof schema_expenses;
@@ -68,4 +66,9 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
+  authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
+  authEmail: import("@convex-dev/auth/components/email/_generated/component.js").ComponentApi<"authEmail">;
+  resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
+};
