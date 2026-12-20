@@ -29,7 +29,8 @@ Reglas:
 - Préstamos **sin interés** (`interestType: "NONE"`, `interestRateBps: 0`; los campos del esquema se conservan).
 - Las cuotas se generan **solo** con `convex/lib/schedule.ts` (`splitPrincipal`, `dueDateFor`, `buildSchedule`, `scheduleChanged`). No repartir cuotas a mano.
 - "Vencida" = cuota no pagada con `dueDate` pasada; se **calcula** por fecha. `LATE` es estado heredado y no se exige.
-- Lógica de dinero pura en `convex/lib/` (`schedule.ts`, `verification.ts` con `findIssues`). La query `api.verification.check` revisa invariantes; la limpieza única es `internal.maintenance.cleanupData`.
+- Lógica de dinero pura en `convex/lib/` (`schedule.ts`, `verification.ts` con `findIssues`). La query `api.verification.check` revisa invariantes; la limpieza única es `internal.maintenance.cleanupData`. Sin sesión devuelve `null` (nunca "ok" sin comprobar); cada problema incluye `debtorName`.
+- El código de Convex importa helpers compartidos con rutas **relativas** a `convex/lib/` (el alias `@/` no existe en Convex), p. ej. `formatMXN` desde `convex/lib/money.ts`; el código de `src` usa `@/lib/money`.
 
 ## Invariantes
 
