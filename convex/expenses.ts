@@ -40,7 +40,6 @@ export const create = mutation({
   args: {
     description: v.string(),
     amountCents: v.number(),
-    currency: v.string(),
     category: v.string(),
     paidByName: v.string(),
     date: v.number(),
@@ -57,7 +56,7 @@ export const create = mutation({
     return ctx.db.insert("expenses", {
       description: args.description.trim(),
       amountCents: args.amountCents,
-      currency: args.currency,
+      currency: "MXN",
       category: args.category.trim(),
       paidByName: args.paidByName.trim(),
       date: args.date,

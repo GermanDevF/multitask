@@ -25,10 +25,35 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 
+import { moneyToCents } from "@/lib/utils";
 import { useGetDebtors } from "@/features/debtors/api/use-get-debtors";
 import { LoanFormInput, loanFormSchema } from "@/features/loans/schemas/loan";
 
 import { Id } from "../../../../convex/_generated/dataModel";
+import { splitPrincipal } from "../../../../convex/lib/schedule";
+
+const mxnFormatter = new Intl.NumberFormat("es-MX", {
+  style: "currency",
+  currency: "MXN",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+function formatCurrency(cents: number) {
+  return mxnFormatter.format(cents / 100);
+}
+
+/** "3 cuotas de $33.33" o "1 cuota de $33.34 y 2 de $33.33" */
+function describeSplit(amounts: number[]) {
+  const first = amounts[0];
+  const larger = amounts.filter((a) => a === first).length;
+  const rest = amounts.length - larger;
+  const plural = (n: number) => (n === 1 ? "cuota" : "cuotas");
+  if (rest === 0) {
+    return `${larger} ${plural(larger)} de ${formatCurrency(first)}`;
+  }
+  return `${larger} ${plural(larger)} de ${formatCurrency(first)} y ${rest} de ${formatCurrency(amounts[amounts.length - 1])}`;
+}
 
 type LoanFormProps = {
   id?: Id<"loans">;
@@ -61,35 +86,31 @@ export function LoanForm({
     }));
   }, [debtors]);
 
-  const interestType = useWatch({
-    control: form.control,
-    name: "interestType",
-  });
-
   const watchedValues = useWatch({
     control: form.control,
   });
 
-  // Calcular resumen del préstamo
+  // Calcular resumen del préstamo (mismo reparto que el servidor)
   const loanSummary = useMemo(() => {
-    const amount = Number(watchedValues.amount) || 0;
-    const installments = Number(watchedValues.installmentsCount) || 0;
-    const rate = Number(watchedValues.interestRatePercent) || 0;
-    const currency = watchedValues.currency || "";
+    const totalCents = moneyToCents(String(watchedValues.amount ?? ""));
+    const installments = Number(watchedValues.installmentsCount);
 
-    if (!amount || !installments || !currency) return null;
-
-    const installmentAmount = amount / installments;
-    const hasInterest = watchedValues.interestType === "SIMPLE" && rate > 0;
+    // No dejar que lance mientras el usuario escribe
+    if (
+      !Number.isInteger(totalCents) ||
+      totalCents <= 0 ||
+      !Number.isInteger(installments) ||
+      installments < 1 ||
+      installments > 1000
+    ) {
+      return null;
+    }
 
     return {
-      totalAmount: amount,
+      totalCents,
       installments,
-      installmentAmount,
-      currency,
+      installmentText: describeSplit(splitPrincipal(totalCents, installments)),
       frequency: watchedValues.frequency,
-      hasInterest,
-      interestRate: rate,
     };
   }, [watchedValues]);
 
@@ -98,13 +119,6 @@ export function LoanForm({
       form.reset(defaultValues);
     }
   }, [defaultValues, form]);
-
-  // Establecer automáticamente la tasa de interés en "0" cuando el tipo es NONE
-  useEffect(() => {
-    if (interestType === "NONE") {
-      form.setValue("interestRatePercent", "0", { shouldValidate: false });
-    }
-  }, [interestType, form]);
 
   const handleSubmit = useCallback(
     (data: LoanFormInput) => {
@@ -127,15 +141,6 @@ export function LoanForm({
       MONTHLY: "Mensual",
     };
     return map[freq] || freq;
-  };
-
-  const formatCurrency = (amount: number, currency: string) => {
-    return new Intl.NumberFormat("es-MX", {
-      style: "currency",
-      currency: currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount);
   };
 
   return (
@@ -188,7 +193,7 @@ export function LoanForm({
               </FormItem>
             )}
           />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4">
             <FormField
               control={form.control}
               name="amount"
@@ -208,37 +213,8 @@ export function LoanForm({
                     />
                   </FormControl>
                   <FormDescription>
-                    Monto total del préstamo en{" "}
-                    {watchedValues.currency || "moneda"}
+                    Monto total del préstamo en pesos mexicanos (MXN)
                   </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="currency"
-              render={({ field }) => (
-                <FormItem className="space-y-2">
-                  <FormLabel className="text-sm font-medium">Moneda</FormLabel>
-                  <FormControl>
-                    <Select
-                      {...field}
-                      onValueChange={field.onChange}
-                      disabled={disabled}
-                      value={field.value}>
-                      <SelectTrigger className="h-11 w-full">
-                        <SelectValue placeholder="Selecciona una moneda" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="MXN">MXN - Peso Mexicano</SelectItem>
-                        <SelectItem value="USD">
-                          USD - Dólar Estadounidense
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-                  <FormDescription>Moneda del préstamo</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -385,79 +361,6 @@ export function LoanForm({
 
         <Separator />
 
-        {/* Sección: Interés */}
-        <div className="space-y-4">
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">Interés</h3>
-            <p className="text-xs text-muted-foreground mt-1">
-              Configura el tipo y tasa de interés (opcional)
-            </p>
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <FormField
-              control={form.control}
-              name="interestType"
-              render={({ field }) => (
-                <FormItem className="space-y-2">
-                  <FormLabel className="text-sm font-medium">
-                    Tipo de interés
-                  </FormLabel>
-                  <FormControl>
-                    <Select
-                      {...field}
-                      onValueChange={field.onChange}
-                      disabled={disabled}
-                      value={field.value}>
-                      <SelectTrigger className="h-11 w-full">
-                        <SelectValue placeholder="Selecciona tipo" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="NONE">Sin interés</SelectItem>
-                        <SelectItem value="SIMPLE">Interés simple</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-                  <FormDescription>
-                    Tipo de interés a aplicar al préstamo
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {interestType === "SIMPLE" && (
-              <FormField
-                control={form.control}
-                name="interestRatePercent"
-                render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className="text-sm font-medium">
-                      Tasa de interés (%)
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        inputMode="decimal"
-                        placeholder="5.00"
-                        disabled={disabled}
-                        className="h-11 transition-all"
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      Porcentaje de interés por periodo
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-          </div>
-        </div>
-
-        <Separator />
-
         {/* Sección: Notas */}
         <div className="space-y-4">
           <div>
@@ -510,10 +413,7 @@ export function LoanForm({
                     Monto total:
                   </span>
                   <span className="text-sm font-semibold">
-                    {formatCurrency(
-                      loanSummary.totalAmount,
-                      loanSummary.currency
-                    )}
+                    {formatCurrency(loanSummary.totalCents)}
                   </span>
                 </div>
                 <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -529,10 +429,7 @@ export function LoanForm({
                     Monto por cuota:
                   </span>
                   <span className="text-sm font-medium">
-                    {formatCurrency(
-                      loanSummary.installmentAmount,
-                      loanSummary.currency
-                    )}
+                    {loanSummary.installmentText}
                   </span>
                 </div>
                 <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -543,16 +440,6 @@ export function LoanForm({
                     {formatFrequency(loanSummary.frequency || "WEEKLY")}
                   </span>
                 </div>
-                {loanSummary.hasInterest && (
-                  <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between">
-                    <span className="text-sm text-muted-foreground">
-                      Tasa de interés:
-                    </span>
-                    <span className="text-sm font-medium">
-                      {loanSummary.interestRate.toFixed(2)}%
-                    </span>
-                  </div>
-                )}
               </CardContent>
             </Card>
           </>

@@ -27,23 +27,16 @@ export function NewLoanSheet() {
         return;
       }
 
-      // Si el tipo de interés es NONE, establecer la tasa en 0
-      const interestRate =
-        data.interestType === "NONE" ? "0" : data.interestRatePercent || "0";
-
       const installmentsCount = Number(data.installmentsCount);
 
       mutate(
         {
           debtorId: data.debtorId as Id<"debtors">,
           principalCents: moneyToCents(data.amount),
-          currency: data.currency,
-          startDate: dateInputToMs(data.startDate as Date),
-          firstDueDate: dateInputToMs(data.firstDueDate as Date),
+          startDate: dateInputToMs(data.startDate),
+          firstDueDate: dateInputToMs(data.firstDueDate),
           installmentsCount: installmentsCount,
           frequency: data.frequency,
-          interestType: data.interestType,
-          interestRateBps: Math.round(Number(interestRate) * 100),
           notes: data.notes?.trim() ? data.notes.trim() : undefined,
         },
         {
@@ -80,13 +73,10 @@ export function NewLoanSheet() {
             defaultValues={{
               debtorId: "",
               amount: "",
-              currency: "",
               startDate: "",
               firstDueDate: "",
               installmentsCount: "",
               frequency: "WEEKLY" as const,
-              interestType: "NONE" as const,
-              interestRatePercent: "0",
               notes: "",
             }}
             onSubmit={handleSubmit}

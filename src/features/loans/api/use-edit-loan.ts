@@ -8,13 +8,10 @@ type ReturnType = {
   id: Id<"loans">;
   fullName: string;
   principalCents: number;
-  currency: string;
   startDate: number;
   firstDueDate: number;
   installmentsCount: number;
   frequency: "WEEKLY" | "BIWEEKLY" | "MONTHLY";
-  interestType: "NONE" | "SIMPLE";
-  interestRateBps: number;
   notes?: string;
 };
 type ResponseType = Doc<"loans"> | null;
@@ -53,7 +50,6 @@ export const useEditLoan = () => {
         const response = await mutation({
           loanId: values.id,
           principalCents: values.principalCents,
-          currency: values.currency,
           startDate: values.startDate,
           firstDueDate: values.firstDueDate,
           installmentsCount: values.installmentsCount,

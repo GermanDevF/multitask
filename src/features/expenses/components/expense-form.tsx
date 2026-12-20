@@ -49,7 +49,6 @@ export function ExpenseForm({
     defaultValues: {
       description: "",
       amount: "",
-      currency: "MXN",
       category: undefined,
       date: new Date(),
       paidBy: "",
@@ -61,7 +60,7 @@ export function ExpenseForm({
 
   useEffect(() => {
     if (defaultValues) {
-      form.reset({ currency: "MXN", date: new Date(), ...defaultValues });
+      form.reset({ date: new Date(), ...defaultValues });
     }
   }, [ defaultValues, form ]);
 
@@ -95,8 +94,8 @@ export function ExpenseForm({
           )}
         />
 
-        {/* Monto / Moneda */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {/* Monto */}
+        <div className="grid grid-cols-1 gap-4">
           <FormField
             control={form.control}
             name="amount"
@@ -111,31 +110,6 @@ export function ExpenseForm({
                     onChange={(v) => field.onChange(v ?? "")}
                     onChangeValue={() => { }}
                   />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="currency"
-            render={({ field }) => (
-              <FormItem className="space-y-2">
-                <FormLabel className="text-sm font-medium">Moneda</FormLabel>
-                <FormControl>
-                  <Select
-                    {...field}
-                    onValueChange={field.onChange}
-                    disabled={disabled}
-                    value={field.value}>
-                    <SelectTrigger className="h-11 w-full">
-                      <SelectValue placeholder="Moneda" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="MXN">MXN — Peso Mexicano</SelectItem>
-                      <SelectItem value="USD">USD — Dólar</SelectItem>
-                    </SelectContent>
-                  </Select>
                 </FormControl>
                 <FormMessage />
               </FormItem>

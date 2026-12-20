@@ -191,25 +191,6 @@ export const columns: ColumnDef<DataTableFeatures, LoanWithDebtor>[] = [
     ),
   },
   {
-    accessorKey: "interestRateBps",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Interés" />
-    ),
-    meta: {
-      className: "hidden md:table-cell",
-    },
-    cell: ({ row }) => {
-      const loan = row.original;
-      if (loan.interestType === "NONE") {
-        return <span className="text-sm text-muted-foreground">Sin interés</span>;
-      }
-      const rate = loan.interestRateBps / 100;
-      return (
-        <span className="text-sm tabular-nums">{rate.toFixed(2)}%</span>
-      );
-    },
-  },
-  {
     accessorKey: "firstDueDate",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Primera cuota" />

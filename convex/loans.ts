@@ -3,11 +3,23 @@ import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { buildSchedule } from "./lib/schedule";
 
+function validateLoanAmounts(principalCents: number, installmentsCount: number) {
+  if (!Number.isInteger(principalCents) || principalCents <= 0) {
+    throw new Error("El monto debe ser un entero de centavos mayor a cero");
+  }
+  if (
+    !Number.isInteger(installmentsCount) ||
+    installmentsCount < 1 ||
+    installmentsCount > 1000
+  ) {
+    throw new Error("El número de cuotas debe ser un entero entre 1 y 1000");
+  }
+}
+
 export const createLoanWithInstallments = mutation({
   args: {
     debtorId: v.id("debtors"),
     principalCents: v.number(),
-    currency: v.string(),
     startDate: v.number(),
     firstDueDate: v.number(),
     installmentsCount: v.number(),
@@ -16,13 +28,13 @@ export const createLoanWithInstallments = mutation({
       v.literal("BIWEEKLY"),
       v.literal("MONTHLY")
     ),
-    interestType: v.union(v.literal("NONE"), v.literal("SIMPLE")),
-    interestRateBps: v.number(),
     notes: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Sin autorización");
+
+    validateLoanAmounts(args.principalCents, args.installmentsCount);
 
     const now = Date.now();
 
@@ -35,13 +47,13 @@ export const createLoanWithInstallments = mutation({
       userId,
       debtorId: args.debtorId,
       principalCents: args.principalCents,
-      currency: args.currency,
+      currency: "MXN",
       startDate: args.startDate,
       firstDueDate: args.firstDueDate,
       installmentsCount: args.installmentsCount,
       frequency: args.frequency,
-      interestType: args.interestType,
-      interestRateBps: args.interestRateBps,
+      interestType: "NONE",
+      interestRateBps: 0,
       status: "ACTIVE",
       notes: args.notes,
       createdAt: now,
@@ -77,7 +89,6 @@ export const updateLoan = mutation({
   args: {
     loanId: v.id("loans"),
     principalCents: v.number(),
-    currency: v.string(),
     startDate: v.number(),
     firstDueDate: v.number(),
     installmentsCount: v.number(),
@@ -91,6 +102,8 @@ export const updateLoan = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Sin autorización");
 
+    validateLoanAmounts(args.principalCents, args.installmentsCount);
+
     const loan = await ctx.db.get(args.loanId);
 
     if (!loan) throw new Error("Préstamo no encontrado");
@@ -99,7 +112,6 @@ export const updateLoan = mutation({
 
     await ctx.db.patch(args.loanId, {
       principalCents: args.principalCents,
-      currency: args.currency,
       startDate: args.startDate,
       firstDueDate: args.firstDueDate,
       installmentsCount: args.installmentsCount,

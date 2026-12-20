@@ -31,7 +31,6 @@ export function NewExpenseDialog() {
         {
           description: data.description,
           amountCents,
-          currency: data.currency,
           category: data.category,
           paidByName: data.paidBy,
           date: dateMs,

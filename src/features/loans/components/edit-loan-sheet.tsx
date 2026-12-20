@@ -34,13 +34,10 @@ export function EditLoanSheet() {
       return {
         debtorId: "",
         amount: "",
-        currency: "",
         startDate: "",
         firstDueDate: "",
         installmentsCount: "",
         frequency: "WEEKLY" as const,
-        interestType: "NONE" as const,
-        interestRatePercent: "",
         notes: "",
       };
     }
@@ -52,7 +49,6 @@ export function EditLoanSheet() {
     return {
       debtorId: data.loan.debtorId ?? "",
       amount: amountInCurrency,
-      currency: data.loan.currency ?? "",
       startDate: data.loan.startDate
         ? new Date(data.loan.startDate).toISOString().split("T")[0]
         : "",
@@ -64,13 +60,6 @@ export function EditLoanSheet() {
         | "WEEKLY"
         | "BIWEEKLY"
         | "MONTHLY",
-      interestType: (data.loan.interestType ?? "NONE") as "NONE" | "SIMPLE",
-      interestRatePercent:
-        data.loan.interestType === "NONE"
-          ? "0"
-          : data.loan.interestRateBps
-            ? String(data.loan.interestRateBps / 100)
-            : "",
       notes: data.loan.notes ?? "",
     };
   }, [id, data]);
@@ -82,22 +71,15 @@ export function EditLoanSheet() {
         return;
       }
 
-      // Si el tipo de interés es NONE, establecer la tasa en 0
-      const interestRate =
-        data.interestType === "NONE" ? "0" : data.interestRatePercent || "0";
-
       mutate(
         {
           id: id!,
           fullName: debtor.fullName,
           principalCents: moneyToCents(data.amount),
-          currency: data.currency,
           startDate: dateInputToMs(data.startDate),
           firstDueDate: dateInputToMs(data.firstDueDate),
           installmentsCount: Number(data.installmentsCount),
           frequency: data.frequency,
-          interestType: data.interestType,
-          interestRateBps: Math.round(Number(interestRate) * 100),
           notes: data.notes?.trim() ? data.notes.trim() : undefined,
         },
         {

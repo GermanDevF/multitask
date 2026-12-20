@@ -2,23 +2,20 @@ import { useMutation } from "convex/react";
 import { useCallback, useMemo, useState } from "react";
 
 import { api } from "../../../../convex/_generated/api";
-import { Id } from "../../../../convex/_generated/dataModel";
+import { Doc, Id } from "../../../../convex/_generated/dataModel";
 
 type CreateLoanValues = {
   debtorId: Id<"debtors">;
   principalCents: number;
-  currency: string;
   startDate: number;
   firstDueDate: number;
   installmentsCount: number;
   frequency: "WEEKLY" | "BIWEEKLY" | "MONTHLY";
-  interestType: "NONE" | "SIMPLE";
-  interestRateBps: number;
   notes?: string;
 };
 
-type CreateLoanResponse = { loanId: Id<"loans"> };
-type ResponseType = CreateLoanResponse | null;
+// La mutación devuelve el documento del préstamo creado
+type ResponseType = Doc<"loans"> | null;
 
 type Options = {
   onSuccess?: (response: ResponseType) => void;
@@ -55,13 +52,10 @@ export const useCreateLoan = () => {
         const response = await mutation({
           debtorId: values.debtorId,
           principalCents: values.principalCents,
-          currency: values.currency,
           startDate: values.startDate,
           firstDueDate: values.firstDueDate,
           installmentsCount: values.installmentsCount,
           frequency: values.frequency,
-          interestType: values.interestType,
-          interestRateBps: values.interestRateBps,
           notes: values.notes,
         });
         options?.onSuccess?.(response);

@@ -28,7 +28,6 @@ export const expenseFormSchema = z.object({
     .string()
     .min(1, "El monto es obligatorio")
     .refine((v) => Number(v) > 0, { message: "El monto debe ser mayor a 0" }),
-  currency: z.enum(["MXN", "USD"]),
   category: z.enum(EXPENSE_CATEGORIES, { error: "Selecciona una categoría" }),
   date: z.date({ error: "La fecha es obligatoria" }),
   paidBy: z.string().min(1, "Este campo es obligatorio"),

@@ -7,7 +7,6 @@ import { Id } from "../../../../convex/_generated/dataModel";
 type CreateExpenseValues = {
   description: string;
   amountCents: number;
-  currency: string;
   category: string;
   paidByName: string;
   date: number;
