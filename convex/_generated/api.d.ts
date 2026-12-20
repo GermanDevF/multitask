@@ -12,6 +12,7 @@ import type * as auth from "../auth.js";
 import type * as debtors from "../debtors.js";
 import type * as expenses from "../expenses.js";
 import type * as loans from "../loans.js";
+import type * as maintenance from "../maintenance.js";
 import type * as schema_debtors from "../schema/debtors.js";
 import type * as schema_expenses from "../schema/expenses.js";
 import type * as schema_index from "../schema/index.js";
@@ -32,6 +33,7 @@ declare const fullApi: ApiFromModules<{
   debtors: typeof debtors;
   expenses: typeof expenses;
   loans: typeof loans;
+  maintenance: typeof maintenance;
   "schema/debtors": typeof schema_debtors;
   "schema/expenses": typeof schema_expenses;
   "schema/index": typeof schema_index;

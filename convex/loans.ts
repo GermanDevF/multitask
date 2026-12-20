@@ -2,6 +2,7 @@ import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { buildSchedule, scheduleChanged } from "./lib/schedule";
+import { replaceInstallments } from "./lib/installments";
 import type { QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 
@@ -147,33 +148,15 @@ export const updateLoan = mutation({
       );
     }
 
-    const existing = await ctx.db
-      .query("installments")
-      .withIndex("by_loan", (q) => q.eq("loanId", args.loanId))
-      .collect();
-    for (const installment of existing) {
-      await ctx.db.delete(installment._id);
-    }
-
-    const schedule = buildSchedule({
+    await replaceInstallments(ctx, {
+      userId,
+      loanId: args.loanId,
       principalCents: args.principalCents,
       installmentsCount: args.installmentsCount,
       frequency: args.frequency,
       firstDueDate: args.firstDueDate,
+      now,
     });
-    for (const item of schedule) {
-      await ctx.db.insert("installments", {
-        userId,
-        loanId: args.loanId,
-        number: item.number,
-        dueDate: item.dueDate,
-        amountCents: item.amountCents,
-        paidCents: 0,
-        status: "PENDING",
-        createdAt: now,
-        updatedAt: now,
-      });
-    }
 
     await ctx.db.patch(args.loanId, {
       debtorId: args.debtorId,
