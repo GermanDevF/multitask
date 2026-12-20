@@ -6,6 +6,7 @@ const GADGETS = {
   loans:
     "bg-gadget-loans bg-linear-to-br from-gadget-loans to-gadget-loans-end text-gadget-loans-foreground",
   expenses: "bg-gadget-expenses text-gadget-expenses-foreground",
+  cards: "bg-gadget-cards text-gadget-cards-foreground",
   overdue: "bg-gadget-overdue text-gadget-overdue-foreground",
   neutral: "border bg-gadget-neutral text-gadget-neutral-foreground",
 } as const;

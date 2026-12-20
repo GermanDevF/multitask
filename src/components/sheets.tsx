@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 
+import { CardChargeDialog } from "@/features/cards/components/card-charge-dialog";
+import { CardPaymentDialog } from "@/features/cards/components/card-payment-dialog";
+import { EditCardSheet } from "@/features/cards/components/edit-card-sheet";
+import { NewCardSheet } from "@/features/cards/components/new-card-sheet";
 import { NewDebtorSheet } from "@/features/debtors/components/new-debtor-sheet";
 import { EditDebtorSheet } from "@/features/debtors/components/edit-debtor-sheet";
 import { NewExpenseDialog } from "@/features/expenses/components/new-expense-dialog";
@@ -19,6 +23,10 @@ export function Sheets() {
       <NewLoanSheet />
       <EditLoanSheet />
       <NewExpenseDialog />
+      <NewCardSheet />
+      <EditCardSheet />
+      <CardPaymentDialog />
+      <CardChargeDialog />
     </>
   );
 }

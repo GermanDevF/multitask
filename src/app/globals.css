@@ -28,6 +28,8 @@
   --gadget-loans-end: #7c4ddb;
   --gadget-expenses: #1f6f5c;
   --gadget-expenses-foreground: #ffffff;
+  --gadget-cards: #9b3d6b;
+  --gadget-cards-foreground: #ffffff;
   --gadget-overdue: #b4532a;
   --gadget-overdue-foreground: #ffffff;
   --gadget-neutral: #ffffff;
@@ -105,6 +107,8 @@
   --gadget-loans-end: #7c4ddb;
   --gadget-expenses: #1f6f5c;
   --gadget-expenses-foreground: #ffffff;
+  --gadget-cards: #9b3d6b;
+  --gadget-cards-foreground: #ffffff;
   --gadget-overdue: #b4532a;
   --gadget-overdue-foreground: #ffffff;
   --gadget-neutral: #1b1e2a;
@@ -185,6 +189,8 @@
   --color-gadget-loans-end: var(--gadget-loans-end);
   --color-gadget-expenses: var(--gadget-expenses);
   --color-gadget-expenses-foreground: var(--gadget-expenses-foreground);
+  --color-gadget-cards: var(--gadget-cards);
+  --color-gadget-cards-foreground: var(--gadget-cards-foreground);
   --color-gadget-overdue: var(--gadget-overdue);
   --color-gadget-overdue-foreground: var(--gadget-overdue-foreground);
   --color-gadget-neutral: var(--gadget-neutral);

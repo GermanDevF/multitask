@@ -25,7 +25,7 @@ function formatDate(timestamp: number): string {
 function DeleteAction({ id }: { id: Doc<"expenses">["_id"] }) {
   const [ConfirmDialog, confirm] = useConfirm(
     "¿Eliminar este gasto?",
-    "Esta acción no se puede deshacer."
+    "Si lo pagaste con tarjeta, también se quita de la tarjeta. Esta acción no se puede deshacer."
   );
   const { mutate, isPending } = useRemoveExpense();
 
