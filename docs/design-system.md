@@ -6,18 +6,21 @@ Concepto: una **cuadrícula bento de gadgets**, oscura por defecto (el tema clar
 
 Definidos en `src/app/globals.css` y expuestos como utilidades Tailwind (`bg-gadget-loans`, `text-success`, `text-danger`...). Cada token tiene su `-foreground`. Radio base: `--radius` = 1rem.
 
-| Token | Uso | Referencia (oscuro) |
-| --- | --- | --- |
-| `--background` | Fondo de la app | `#12141c` |
-| `--card` | Superficies | `#1b1e2a` |
-| `--border` | Bordes | `#2a2f42` |
-| `--gadget-loans` | Gadget préstamos/deudores | índigo `#5b5bf7` → violeta `#8b5cf6` (gradiente) |
-| `--gadget-expenses` | Gadget gastos | `#1f6f5c` |
-| `--success` | Pagado, cuadra | texto `#7ee2a8` |
-| `--warning` | Por vencer | ámbar |
-| `--danger` | Vencido, no cuadra | naranja quemado `#b4532a` |
-| `--info` | Neutral destacado | azul |
+| Token | Uso | Oscuro | Claro |
+| --- | --- | --- | --- |
+| `--background` | Fondo de la app | `#12141c` | `#f6f3ee` |
+| `--card` | Superficies | `#1b1e2a` | `#ffffff` |
+| `--border` | Bordes | `#2a2f42` | `#ddd7cc` |
+| `--primary` | Acción principal | `#5b5bf7` | `#4b4bd6` |
+| `--destructive` | Fondo de acciones destructivas | `#b4532a` | `#b4532a` |
+| `--gadget-loans` | Gadget préstamos/deudores | `#5b5bf7` → violeta `#8b5cf6` (gradiente en `GadgetTile`) | `#5b5bf7` |
+| `--gadget-expenses` | Gadget gastos | `#1f6f5c` | `#1f6f5c` |
+| `--success` | Pagado, cuadra | `#7ee2a8` | `#1b7a4a` |
+| `--warning` | Por vencer | `#ffb27a` (fg `#3a2414`) | `#9a4a0a` |
+| `--danger` | Vencido, no cuadra | `#ff9a73` | `#b4532a` |
+| `--info` | Neutral destacado | `#7cc4ff` | `#1d62b8` |
 
+Los tokens de estado (`success`, `warning`, `danger`, `info`) sirven a la vez como fondo (con su `-foreground`) y como color de texto sobre `--background`/`--card`: por eso son claros en oscuro y oscuros en claro (contraste AA 4.5:1 en ambos usos). Para un fondo naranja quemado "cálido" en oscuro usa `bg-destructive`; `--danger` en oscuro es un tono claro legible.
 Cada gadget nuevo recibe su propio token `--gadget-<nombre>`. Los valores finales deben cumplir contraste AA en ambos temas.
 
 ## Semántica de estados
