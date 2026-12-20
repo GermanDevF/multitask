@@ -52,7 +52,8 @@ En `src/components/gadgets/`:
 - `<VerifiedBadge />`: "● cuentas verificadas" (success) o "algo no cuadra" (danger), con popover que lista los problemas (cada uno enlaza al detalle del préstamo). Lee `api.verification.check`; nunca muestra verde sin comprobar: sin sesión (`null`) no muestra nada.
 - `<CalcBreakdown title rows={[{ label, cents }]} totalLabel>trigger</CalcBreakdown>`: popover "ver cálculo" con las filas y su suma.
 
-Próximamente (plan 2): `QuickExpenseButton`, `Celebration`.
+- `<QuickExpenseButton />` (encabezado, sm+) y `<QuickExpenseFab />` (flotante en móvil, `aria-label="Registrar gasto"`): abren el diálogo global de gasto con la última categoría y persona recordadas.
+- `celebrate({ amountCents, streakDays })`: toast de sonner "Gasto registrado" + monto y, con racha ≥ 2, "Racha: N días". Animación `motion-safe:` de 300 ms.
 
 ## Sí / No
 

@@ -2,6 +2,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import Link from "next/link";
 import { VerifiedBadge } from "@/components/gadgets/verified-badge";
+import { QuickExpenseButton } from "@/components/gadgets/quick-expense-button";
 import { ToggleTheme } from "@/components/toggle-theme";
 
 export function SiteHeader() {
@@ -21,6 +22,7 @@ export function SiteHeader() {
 
         <div className="ml-auto flex items-center gap-2">
           <VerifiedBadge />
+          <QuickExpenseButton />
           <ToggleTheme animationType="circle-spread" />
         </div>
       </div>

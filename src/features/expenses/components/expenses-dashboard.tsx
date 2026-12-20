@@ -27,7 +27,6 @@ import {
   calculatePaidPercentages,
   formatCents,
 } from "../domain/calc";
-import { NewExpenseDialog } from "./new-expense-dialog";
 import { expenseColumns } from "./expenses-columns";
 
 function formatCurrency(cents: number, currency = "MXN") {
@@ -253,8 +252,6 @@ export function ExpensesDashboard() {
           />
         </div>
       </div>
-
-      <NewExpenseDialog />
     </div>
   );
 }

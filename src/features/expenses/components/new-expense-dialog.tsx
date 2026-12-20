@@ -1,6 +1,8 @@
 "use client";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { toast } from "sonner";
+
+import { celebrate } from "@/components/gadgets/celebration";
 
 import {
   Dialog,
@@ -11,6 +13,12 @@ import {
 } from "@/components/ui/dialog";
 
 import { useCreateExpense } from "../api/use-create-expense";
+import { useGetExpenses } from "../api/use-get-expenses";
+import { currentStreak } from "../domain/habits";
+import {
+  loadLastExpenseDefaults,
+  saveLastExpenseDefaults,
+} from "../lib/last-expense";
 import { useNewExpense } from "../hooks/use-new-expense";
 import { ExpenseFormInput } from "../schemas/expense";
 import { ExpenseForm } from "./expense-form";
@@ -18,6 +26,7 @@ import { ExpenseForm } from "./expense-form";
 export function NewExpenseDialog() {
   const { isOpen, onClose } = useNewExpense();
   const { mutate, isPending } = useCreateExpense();
+  const { expenses } = useGetExpenses();
 
   const handleSubmit = useCallback(
     async (data: ExpenseFormInput) => {
@@ -37,7 +46,15 @@ export function NewExpenseDialog() {
         },
         {
           onSuccess: () => {
-            toast.success("Gasto registrado correctamente");
+            saveLastExpenseDefaults({
+              category: data.category,
+              paidBy: data.paidBy,
+            });
+            const streakDays = currentStreak(
+              [...expenses.map((e) => e.date), dateMs],
+              Date.now(),
+            );
+            celebrate({ amountCents, streakDays });
             onClose();
           },
           onError: (error) => {
@@ -48,7 +65,13 @@ export function NewExpenseDialog() {
         }
       );
     },
-    [mutate, onClose]
+    [mutate, onClose, expenses]
+  );
+
+  // Se recalcula al abrir; el contenido del diálogo se desmonta al cerrar.
+  const defaultValues = useMemo(
+    () => (isOpen ? loadLastExpenseDefaults() : undefined),
+    [isOpen]
   );
 
   return (
@@ -62,7 +85,11 @@ export function NewExpenseDialog() {
           </DialogDescription>
         </DialogHeader>
         <div className="mt-4">
-          <ExpenseForm onSubmit={handleSubmit} loading={isPending} />
+          <ExpenseForm
+            defaultValues={defaultValues}
+            onSubmit={handleSubmit}
+            loading={isPending}
+          />
         </div>
       </DialogContent>
     </Dialog>

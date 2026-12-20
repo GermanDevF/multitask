@@ -60,7 +60,13 @@ export function ExpenseForm({
 
   useEffect(() => {
     if (defaultValues) {
-      form.reset({ date: new Date(), ...defaultValues });
+      form.reset({
+        description: "",
+        amount: "",
+        paidBy: "",
+        date: new Date(),
+        ...defaultValues,
+      });
     }
   }, [ defaultValues, form ]);
 
