@@ -11,6 +11,11 @@
 import type * as auth from "../auth.js";
 import type * as debtors from "../debtors.js";
 import type * as expenses from "../expenses.js";
+import type * as lib_cleanup from "../lib/cleanup.js";
+import type * as lib_installments from "../lib/installments.js";
+import type * as lib_money from "../lib/money.js";
+import type * as lib_schedule from "../lib/schedule.js";
+import type * as lib_verification from "../lib/verification.js";
 import type * as loans from "../loans.js";
 import type * as maintenance from "../maintenance.js";
 import type * as schema_debtors from "../schema/debtors.js";
@@ -32,6 +37,11 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   debtors: typeof debtors;
   expenses: typeof expenses;
+  "lib/cleanup": typeof lib_cleanup;
+  "lib/installments": typeof lib_installments;
+  "lib/money": typeof lib_money;
+  "lib/schedule": typeof lib_schedule;
+  "lib/verification": typeof lib_verification;
   loans: typeof loans;
   maintenance: typeof maintenance;
   "schema/debtors": typeof schema_debtors;
