@@ -8,8 +8,10 @@ export const expenses = defineTable({
   category: v.string(), // FOOD, RENT, UTILITIES, OTHER, etc.
   paidByName: v.string(), // o paidByUserId: v.id("users") si ya tienes usuarios
   date: v.number(), // timestamp en ms
+  cardId: v.optional(v.id("cards")), // pagado con esta tarjeta
   createdAt: v.number(),
   updatedAt: v.number(),
 })
   .index("by_date", ["date"])
-  .index("by_paidBy", ["paidByName"]);
+  .index("by_paidBy", ["paidByName"])
+  .index("by_card", ["cardId"]);
