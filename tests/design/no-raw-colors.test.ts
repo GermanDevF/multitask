@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const SRC = join(process.cwd(), "src");
-const RAW = /(red|green|yellow|emerald|amber|blue|orange)-\d{2,3}/;
+const RAW = /(red|green|yellow|emerald|amber|blue|orange|purple|pink|indigo|violet|sky|teal|lime|rose|cyan|fuchsia)-\d{2,3}/;
 
 function walk(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

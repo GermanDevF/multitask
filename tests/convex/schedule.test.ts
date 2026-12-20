@@ -64,3 +64,53 @@ test("scheduleChanged detecta cambios solo en campos de calendario", () => {
   expect(scheduleChanged(base, { ...base, principalCents: 10001 })).toBe(true);
   expect(scheduleChanged(base, { ...base, firstDueDate: 3 })).toBe(true);
 });
+test("dueDateFor mensual desde el 31 de enero ajusta cada mes (ene-abr)", () => {
+  const jan31 = new Date(2027, 0, 31).getTime();
+  const expected = [
+    new Date(2027, 0, 31),
+    new Date(2027, 1, 28),
+    new Date(2027, 2, 31),
+    new Date(2027, 3, 30),
+  ];
+  expected.forEach((d, i) => {
+    expect(new Date(dueDateFor(jan31, i, "MONTHLY"))).toEqual(d);
+  });
+});
+
+test("buildSchedule mensual ajusta fechas y suma el capital", () => {
+  const s = buildSchedule({
+    principalCents: 10000,
+    installmentsCount: 4,
+    frequency: "MONTHLY",
+    firstDueDate: new Date(2027, 0, 31).getTime(),
+  });
+  expect(s.map((x) => x.number)).toEqual([1, 2, 3, 4]);
+  expect(s.map((x) => new Date(x.dueDate))).toEqual([
+    new Date(2027, 0, 31),
+    new Date(2027, 1, 28),
+    new Date(2027, 2, 31),
+    new Date(2027, 3, 30),
+  ]);
+  expect(s.reduce((a, x) => a + x.amountCents, 0)).toBe(10000);
+});
+
+test("scheduleChanged es true al cambiar cada uno de los 5 campos por separado", () => {
+  const base = {
+    principalCents: 10000,
+    installmentsCount: 3,
+    frequency: "WEEKLY" as const,
+    startDate: 1,
+    firstDueDate: 2,
+  };
+  const changes = [
+    { principalCents: 10001 },
+    { installmentsCount: 4 },
+    { frequency: "MONTHLY" as const },
+    { startDate: 5 },
+    { firstDueDate: 6 },
+  ];
+  for (const change of changes) {
+    expect(scheduleChanged(base, { ...base, ...change })).toBe(true);
+  }
+  expect(scheduleChanged(base, { ...base })).toBe(false);
+});

@@ -2,6 +2,7 @@ import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { buildSchedule, scheduleChanged } from "./lib/schedule";
+import { assertPositiveCents } from "./lib/money";
 import { replaceInstallments } from "./lib/installments";
 import type { QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
@@ -246,6 +247,8 @@ export const registerPayment = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Sin autorización");
+
+    assertPositiveCents(args.amountCents);
 
     const now = Date.now();
 

@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { assertPositiveCents } from "./lib/money";
 
 export const list = query({
   args: {
@@ -49,7 +50,7 @@ export const create = mutation({
     if (!userId) throw new Error("Sin autorización");
 
     if (!args.description.trim()) throw new Error("La descripción es obligatoria");
-    if (args.amountCents <= 0) throw new Error("El monto debe ser mayor a cero");
+    assertPositiveCents(args.amountCents);
     if (!args.paidByName.trim()) throw new Error("Quién pagó es obligatorio");
 
     const now = Date.now();
