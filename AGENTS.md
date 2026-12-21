@@ -1,6 +1,6 @@
 ## Proyecto
 
-Caja de herramientas de finanzas personales para **un solo usuario**. Gadgets actuales: préstamos/deudores, gastos del hogar y tarjetas de crédito. Dos metas de UX que guían toda decisión: **confianza en los cálculos** y **ganas de registrar gastos**.
+Caja de herramientas de finanzas personales para **un solo usuario**. Gadgets actuales: préstamos/deudores, gastos del hogar, tarjetas de crédito e ingresos. Dos metas de UX que guían toda decisión: **confianza en los cálculos** y **ganas de registrar gastos**.
 
 ## Comandos
 
@@ -27,6 +27,9 @@ Glosario:
 - **Periodo**: movimientos entre dos cortes; se **calcula**, no se guarda.
 - **Estado de cuenta del banco**: PDF que se adjunta para cuadrar una tarjeta; se guarda su resumen en `cardStatements` (un registro por corte).
 - **Pago a tarjeta**: abono que baja la deuda (`cardPayments`); no es gasto.
+- **Ingreso**: dinero que te entra (`incomes`), con categoría `SALARY`, `SALES`, `REFUND` u `OTHER`.
+- **Ingreso fijo**: plantilla quincenal (`incomeSources`, `frequency: "BIWEEKLY"`) que se propone el día 15 y el último día del mes; cada quincena se identifica por `occurrenceKey` (`"YYYY-MM-DD"`).
+- **Balance del mes**: ingresos + cobros de préstamos − todos los gastos del hogar del mes; se **calcula**, no se guarda.
 
 Reglas:
 
@@ -35,12 +38,13 @@ Reglas:
 - Préstamos **sin interés** (`interestType: "NONE"`, `interestRateBps: 0`; los campos del esquema se conservan).
 - Las cuotas se generan **solo** con `convex/lib/schedule.ts` (`splitPrincipal`, `dueDateFor`, `buildSchedule`, `scheduleChanged`). No repartir cuotas a mano.
 - "Vencida" = cuota no pagada con `dueDate` pasada; se **calcula** por fecha. `LATE` es estado heredado y no se exige.
-- Lógica de dinero pura en `convex/lib/` (`schedule.ts`, `verification.ts` con `findIssues`, `cards.ts` con `findCardIssues`). La query `api.verification.check` revisa invariantes de préstamos y tarjetas; la limpieza única es `internal.maintenance.cleanupData`. Sin sesión devuelve `null` (nunca "ok" sin comprobar); cada problema incluye `label` (deudor o tarjeta) y `href` (detalle).
+- Lógica de dinero pura en `convex/lib/` (`schedule.ts`, `verification.ts` con `findIssues`, `cards.ts` con `findCardIssues`, `incomes.ts` con `findIncomeIssues`). La query `api.verification.check` revisa invariantes de préstamos, tarjetas e ingresos; la limpieza única es `internal.maintenance.cleanupData`. Sin sesión devuelve `null` (nunca "ok" sin comprobar); cada problema incluye `label` (deudor o tarjeta) y `href` (detalle).
 - **Tarjetas**: nunca se guarda un saldo; se deriva de cargos, cuotas y pagos (`cardBalanceCents`). Las cuotas MSI se reparten solo con `buildMsiInstallments` (usa `splitPrincipal`). La asignación a periodos usa hora local y corre **en el cliente** con `buildCardStatement` (`src/features/cards/domain/statements.ts`); Convex nunca calcula cortes. Las fechas que dependen del corte (`lastClosingDate`, `msiAnchorDate`) las calcula el cliente y las manda en ms. Pagos FIFO: primero lo cortado, luego el periodo en curso; lo que sobre es saldo a favor.
 - Toda compra con tarjeta entra como **gasto** (`expenses.create` con `cardId` y `msiMonths?`, que crea su cargo en la misma mutación) y cuenta completa el día de la compra, aunque sea a MSI. `expenses.remove` borra también su cargo y cuotas. Intereses, comisiones y saldo inicial se registran directo en la tarjeta y no son gasto. La app **no calcula intereses**.
 - **Inicio**: la query `api.home.summary` recibe `now`, `monthStart` y `monthEnd` (exclusivo), calculados **una vez en el cliente** con `localMonthBounds` (`src/features/home/lib/month-bounds.ts`, usado por `use-get-home-summary.ts`). Convex corre en UTC y `Date.now()` dentro de una query no es reactivo, así que nunca se calcula el mes en el servidor. La lógica pura está en `convex/lib/home.ts`. `getInstallmentsDashboard` ya no existe.
+- **Ingresos**: los abonos de préstamos cuentan como ingreso leyéndolos **al vuelo** de `payments`; nunca se copian a `incomes`. La query `api.incomes.month` recibe `monthStart`/`monthEnd` del cliente (`localMonthBounds`) y devuelve el balance (`buildMonthBalance`, `convex/lib/incomes.ts`). Las quincenas pendientes se calculan **en el cliente** con `pendingOccurrences` (`src/features/incomes/domain/recurring.ts`, hora local); nada se registra solo: el usuario confirma cada una o la omite (`skippedOccurrences`). Archivar un ingreso fijo conserva sus ingresos.
 - Hábitos de gastos (racha, mes a la fecha) en `src/features/expenses/domain/habits.ts`; totales por mes en `monthlyTotals` (`domain/monthly.ts`).
-- Montos en mutaciones: `assertPositiveCents` (`convex/lib/money.ts`) exige entero > 0 (`expenses.create`, `loans.registerPayment`, mutaciones de `cards`).
+- Montos en mutaciones: `assertPositiveCents` (`convex/lib/money.ts`) exige entero > 0 (`expenses.create`, `loans.registerPayment`, mutaciones de `cards`, `incomes` e `incomeSources`).
 - El código de Convex importa helpers compartidos con rutas **relativas** a `convex/lib/` (el alias `@/` no existe en Convex), p. ej. `formatMXN` desde `convex/lib/money.ts`; el código de `src` usa `@/lib/money`.
 
 ## Invariantes
@@ -54,6 +58,7 @@ No se pueden romper (los revisa `api.verification.check`):
 5. Por cargo con `msiMonths`: exactamente `msiMonths` cuotas, numeradas 1..n, que suman `amountCents`. Un cargo sin `msiMonths` no tiene cuotas.
 6. Por cargo con `expenseId`: el gasto existe con el mismo monto, fecha y `cardId`. Todo gasto con `cardId` tiene exactamente un cargo.
 7. Montos de cargos, cuotas MSI y pagos a tarjeta: enteros > 0.
+8. Ingresos: montos enteros > 0 y nunca dos con la misma `sourceId` + `occurrenceKey` (`findIncomeIssues`).
 
 Regla de edición de préstamos:
 
@@ -77,7 +82,7 @@ Regla de estados de cuenta (`src/features/cards/statements/`):
 ## Convenciones
 
 - Estructura: `src/features/<gadget>/{api,components,hooks,schemas,domain}`.
-- Hooks de mutación devuelven `{ mutate, data, error, status, isPending, isSuccess, isError, isSettled }`.
+- Hooks de mutación devuelven `{ mutate, data, error, status, isPending, isSuccess, isError, isSettled }`; para mutaciones nuevas usar `useConvexMutation` (`src/hooks/use-convex-mutation.ts`).
 - Sheets y diálogos se controlan con zustand.
 - Lógica de cálculo en funciones puras, con pruebas en `tests/`.
 

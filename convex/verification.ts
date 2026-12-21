@@ -3,6 +3,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { findIssues } from "./lib/verification";
 import { findCardIssues } from "./lib/cards";
+import { findIncomeIssues } from "./lib/incomes";
 
 export type VerificationIssue = {
   message: string;
@@ -87,7 +88,19 @@ export const check = query({
       })
     );
 
-    const issues = [...loanIssues, ...cardIssues];
+    const incomes = await ctx.db
+      .query("incomes")
+      .withIndex("by_user_date", (q) => q.eq("userId", userId))
+      .collect();
+    const incomeIssues = findIncomeIssues(incomes).map(
+      (issue): VerificationIssue => ({
+        message: issue.message,
+        label: "Ingresos",
+        href: "/incomes",
+      })
+    );
+
+    const issues = [...loanIssues, ...cardIssues, ...incomeIssues];
     return { ok: issues.length === 0, issues };
   },
 });

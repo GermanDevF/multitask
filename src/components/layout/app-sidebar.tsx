@@ -1,6 +1,7 @@
 "use client";
 import {
   CreditCardIcon,
+  HandCoins,
   LayoutDashboardIcon,
   ShoppingBasket,
   UserIcon,
@@ -43,6 +44,11 @@ const data = {
       title: "Tarjetas",
       url: "/cards",
       icon: WalletCards,
+    },
+    {
+      title: "Ingresos",
+      url: "/incomes",
+      icon: HandCoins,
     },
   ],
 };

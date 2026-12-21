@@ -8,6 +8,8 @@ import {
   cards,
   debtors,
   expenses,
+  incomeSources,
+  incomes,
   installments,
   loans,
   payments,
@@ -15,7 +17,8 @@ import {
 
 /**
  * Esquema de la base de datos de Convex.
- * Define las tablas: users, debtors, loans, installments, payments, expenses
+ * Define las tablas: users, debtors, loans, installments, payments, expenses,
+ * las de ingresos (incomes, incomeSources)
  * y las de tarjetas (cards, cardCharges, cardInstallments, cardPayments, cardStatements).
  * Los datos de autenticación viven en los componentes de Convex Auth.
  */
@@ -34,6 +37,8 @@ export default defineSchema({
   installments,
   payments,
   expenses,
+  incomes,
+  incomeSources,
   cards,
   cardCharges,
   cardInstallments,

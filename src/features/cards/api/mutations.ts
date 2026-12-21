@@ -1,12 +1,12 @@
+import { useConvexMutation } from "@/hooks/use-convex-mutation";
 import { api } from "../../../../convex/_generated/api";
-import { useCardMutation } from "./use-card-mutation";
 
-export const useCreateCard = () => useCardMutation(api.cards.create);
-export const useUpdateCard = () => useCardMutation(api.cards.update);
-export const useCloseCard = () => useCardMutation(api.cards.close);
-export const useRemoveCard = () => useCardMutation(api.cards.remove);
-export const useRegisterCardPayment = () => useCardMutation(api.cards.registerPayment);
-export const useAddCardCharge = () => useCardMutation(api.cards.addCharge);
-export const useRemoveCardPayment = () => useCardMutation(api.cards.removePayment);
-export const useRemoveCardCharge = () => useCardMutation(api.cards.removeCharge);
-export const useApplyStatement = () => useCardMutation(api.cards.applyStatement);
+export const useCreateCard = () => useConvexMutation(api.cards.create);
+export const useUpdateCard = () => useConvexMutation(api.cards.update);
+export const useCloseCard = () => useConvexMutation(api.cards.close);
+export const useRemoveCard = () => useConvexMutation(api.cards.remove);
+export const useRegisterCardPayment = () => useConvexMutation(api.cards.registerPayment);
+export const useAddCardCharge = () => useConvexMutation(api.cards.addCharge);
+export const useRemoveCardPayment = () => useConvexMutation(api.cards.removePayment);
+export const useRemoveCardCharge = () => useConvexMutation(api.cards.removeCharge);
+export const useApplyStatement = () => useConvexMutation(api.cards.applyStatement);

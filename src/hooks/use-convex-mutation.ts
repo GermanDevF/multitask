@@ -16,7 +16,7 @@ type Options<T> = {
 };
 
 /** Envuelve una mutación de Convex con la forma estándar de hooks de mutación. */
-export function useCardMutation<M extends FunctionReference<"mutation">>(ref: M) {
+export function useConvexMutation<M extends FunctionReference<"mutation">>(ref: M) {
   type Result = FunctionReturnType<M>;
   const [data, setData] = useState<Result | null>(null);
   const [error, setError] = useState<Error | null>(null);

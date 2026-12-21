@@ -8,7 +8,10 @@ import { useGetExpenses } from "@/features/expenses/api/use-get-expenses";
 import { currentStreak, monthToDate } from "@/features/expenses/domain/habits";
 import { useGetHomeSummary } from "@/features/home/api/use-get-home-summary";
 import { HomeGreeting } from "@/features/home/components/home-greeting";
+import { useGetIncomesMonth } from "@/features/incomes/api/use-get-incomes-month";
 import {
+  BALANCE_LAYOUT,
+  BalanceTile,
   CARDS_LAYOUT,
   CardsTile,
   EXPENSES_LAYOUT,
@@ -26,6 +29,7 @@ export default function DashboardPage() {
   const { data: summary, isLoading: summaryLoading } = useGetHomeSummary();
   const { expenses, isLoading: expensesLoading } = useGetExpenses();
   const { cards, isLoading: cardsLoading } = useGetCardsWithMovements();
+  const { data: incomes, pending, isLoading: incomesLoading } = useGetIncomesMonth();
 
   const habits = useMemo(() => {
     if (expensesLoading) return null;
@@ -43,7 +47,7 @@ export default function DashboardPage() {
     [cards, now],
   );
 
-  const isLoading = summaryLoading || habits === null || cardsLoading;
+  const isLoading = summaryLoading || habits === null || cardsLoading || incomesLoading;
 
   return (
     // pb-24 en móvil: el botón flotante de gasto ocupa la esquina inferior derecha.
@@ -81,6 +85,11 @@ export default function DashboardPage() {
               <UpcomingTile upcoming={summary.upcoming7d} />
             </>
           )
+        )}
+        {incomesLoading ? (
+          <TileSkeleton className={BALANCE_LAYOUT} />
+        ) : (
+          incomes && <BalanceTile balance={incomes.balance} pending={pending} />
         )}
         {cardsLoading ? (
           <TileSkeleton className={CARDS_LAYOUT} />

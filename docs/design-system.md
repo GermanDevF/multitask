@@ -19,6 +19,8 @@ Definidos en `src/app/globals.css` y expuestos como utilidades Tailwind (`bg-gad
 | `--gadget-expenses-foreground` | Texto sobre `--gadget-expenses` (también botón/FAB de gasto y celebración) | `#ffffff` | `#ffffff` |
 | `--gadget-cards` | Gadget tarjetas de crédito (tile del inicio, tarjetas de `/cards`, resumen del detalle) | `#9b3d6b` (6.4:1 con blanco) | `#9b3d6b` |
 | `--gadget-cards-foreground` | Texto sobre `--gadget-cards` | `#ffffff` | `#ffffff` |
+| `--gadget-incomes` | Gadget ingresos (tile "Balance del mes", resumen de `/incomes`) | `#1d5f9e` (6.6:1 con blanco) | `#1d5f9e` |
+| `--gadget-incomes-foreground` | Texto sobre `--gadget-incomes` | `#ffffff` | `#ffffff` |
 | `--gadget-overdue` | Fondo de la tarjeta de vencido (variante `overdue` de `GadgetTile`) | `#b4532a` | `#b4532a` |
 | `--gadget-overdue-foreground` | Texto sobre `--gadget-overdue` | `#ffffff` | `#ffffff` |
 | `--gadget-neutral` | Fondo de tarjetas neutras (variante `neutral`) | `#1b1e2a` | `#ffffff` |

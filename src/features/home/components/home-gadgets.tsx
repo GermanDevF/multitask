@@ -10,11 +10,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { CardStatement } from "@/features/cards/domain/statements";
 import { useNewCard } from "@/features/cards/hooks/use-new-card";
 import { useNewExpense } from "@/features/expenses/hooks/use-new-expense";
+import type { PendingOccurrence } from "@/features/incomes/domain/recurring";
+import { useNewIncome } from "@/features/incomes/hooks/use-new-income";
 import { useNewLoan } from "@/features/loans/hooks/use-new-loan";
 import { formatMXN } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import type { Doc } from "../../../../convex/_generated/dataModel";
+import type { Doc, Id } from "../../../../convex/_generated/dataModel";
 import type { LoansSummary } from "../../../../convex/lib/home";
+import type { MonthBalance } from "../../../../convex/lib/incomes";
 import { monthComparisonText } from "../lib/copy";
 
 const tileAction =
@@ -174,8 +177,92 @@ export function ExpensesTile({ hasExpenses, currentCents, deltaPct }: ExpensesTi
   );
 }
 
-// En lg ocupa una fila completa debajo de préstamos y gastos.
+// En lg ocupan una fila completa debajo de préstamos y gastos.
+export const BALANCE_LAYOUT = "sm:col-span-2 lg:col-span-4";
 export const CARDS_LAYOUT = "sm:col-span-2 lg:col-span-4";
+
+type BalanceTileProps = {
+  balance: MonthBalance;
+  pending: PendingOccurrence[];
+};
+
+export function BalanceTile({ balance, pending }: BalanceTileProps) {
+  const onNewIncome = useNewIncome((s) => s.onOpen);
+  const next = pending[0];
+  const linkClass =
+    "inline-flex w-fit items-center gap-1 rounded-sm text-sm font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gadget-incomes-foreground";
+
+  return (
+    <GadgetTile gadget="incomes" title="Balance del mes" className={BALANCE_LAYOUT}>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="flex flex-col gap-1">
+          <span className="text-sm">{balance.balanceCents < 0 ? "Te falta" : "Te queda"}</span>
+          <CalcBreakdown
+            title="Balance = ingresos + cobros − gastos del hogar"
+            rows={balance.rows}
+            totalLabel="Balance del mes"
+          >
+            <Money cents={Math.abs(balance.balanceCents)} size="xl" />
+            <span aria-hidden="true" className="mt-0.5 block text-xs underline underline-offset-2">
+              Ver cálculo
+            </span>
+          </CalcBreakdown>
+        </div>
+        <div className="flex flex-col gap-1 text-sm">
+          <span>
+            Entró <Money cents={balance.incomeCents + balance.loanPaymentsCents} size="sm" />
+          </span>
+          <span>
+            Gastaste <Money cents={balance.expensesCents} size="sm" />
+          </span>
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="text-sm">Por registrar</span>
+          {next ? (
+            <>
+              <p className="text-sm">
+                {next.name} del {formatDay(next.date)} · <Money cents={next.amountCents} size="sm" />
+                {pending.length > 1 && ` y ${pending.length - 1} más`}
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  onNewIncome({
+                    description: next.name,
+                    amountCents: next.amountCents,
+                    category: next.category,
+                    date: next.date,
+                    sourceId: next.sourceId as Id<"incomeSources">,
+                    occurrenceKey: next.key,
+                  })
+                }
+                className={cn(
+                  tileAction,
+                  "bg-gadget-incomes-foreground text-gadget-incomes outline-gadget-incomes-foreground",
+                )}
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                Registrar
+              </button>
+            </>
+          ) : (
+            <p className="text-lg font-semibold">Nada pendiente</p>
+          )}
+        </div>
+      </div>
+      <div className="mt-auto flex flex-wrap items-center gap-4">
+        <button type="button" onClick={() => onNewIncome()} className={linkClass}>
+          <Plus className="size-3.5" aria-hidden="true" />
+          Registrar ingreso
+        </button>
+        <Link href="/incomes" className={linkClass}>
+          Ver ingresos
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+    </GadgetTile>
+  );
+}
 
 type CardsTileProps = {
   cards: Array<{ card: Doc<"cards">; statement: CardStatement }>;
