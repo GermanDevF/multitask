@@ -1,6 +1,6 @@
 "use client";
 import { ColumnDef } from "@tanstack/react-table";
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ import { DataTableFeatures } from "@/lib/table-features";
 
 import { Doc } from "../../../../convex/_generated/dataModel";
 import { useRemoveExpense } from "../api/use-remove-expense";
+import { useEditExpense } from "../hooks/use-edit-expense";
 import { CATEGORY_LABELS, ExpenseCategory } from "../schemas/expense";
 
 function formatDate(timestamp: number): string {
@@ -52,6 +53,19 @@ function DeleteAction({ id }: { id: Doc<"expenses">["_id"] }) {
       </Button>
       <ConfirmDialog />
     </>
+  );
+}
+
+function EditAction({ id }: { id: Doc<"expenses">["_id"] }) {
+  const { onOpen } = useEditExpense();
+  return (
+    <Button
+      size="icon-sm"
+      variant="ghost"
+      onClick={() => onOpen(id)}
+      aria-label="Editar gasto">
+      <Pencil className="size-4" />
+    </Button>
   );
 }
 
@@ -112,6 +126,11 @@ export const expenseColumns: ColumnDef<DataTableFeatures, Doc<"expenses">>[] = [
     enableSorting: false,
     enableHiding: false,
     header: () => <span className="sr-only">Acciones</span>,
-    cell: ({ row }) => <DeleteAction id={row.original._id} />,
+    cell: ({ row }) => (
+      <div className="flex items-center justify-end gap-1">
+        <EditAction id={row.original._id} />
+        <DeleteAction id={row.original._id} />
+      </div>
+    ),
   },
 ];

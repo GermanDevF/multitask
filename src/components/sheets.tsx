@@ -9,6 +9,7 @@ import { ImportStatementDialog } from "@/features/cards/components/import-statem
 import { NewCardSheet } from "@/features/cards/components/new-card-sheet";
 import { NewDebtorSheet } from "@/features/debtors/components/new-debtor-sheet";
 import { EditDebtorSheet } from "@/features/debtors/components/edit-debtor-sheet";
+import { EditExpenseDialog } from "@/features/expenses/components/edit-expense-dialog";
 import { NewExpenseDialog } from "@/features/expenses/components/new-expense-dialog";
 import { IncomeSourceDialog } from "@/features/incomes/components/income-source-dialog";
 import { NewIncomeDialog } from "@/features/incomes/components/new-income-dialog";
@@ -26,6 +27,7 @@ export function Sheets() {
       <NewLoanSheet />
       <EditLoanSheet />
       <NewExpenseDialog />
+      <EditExpenseDialog />
       <NewCardSheet />
       <EditCardSheet />
       <CardPaymentDialog />

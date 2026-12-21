@@ -26,6 +26,8 @@ import {
 
 import { useGetCards } from "@/features/cards/api/use-get-cards";
 
+import { CARD_LOCK_MESSAGE } from "../../../../convex/lib/expenseEdit";
+
 import {
   CASH_PAYMENT,
   CATEGORY_LABELS,
@@ -40,6 +42,10 @@ type ExpenseFormProps = {
   onSubmit: (data: ExpenseFormInput) => void;
   disabled?: boolean;
   loading?: boolean;
+  /** Texto de solo lectura en lugar del selector de pago. */
+  lockedPayment?: string;
+  lockAmountAndDate?: boolean;
+  submitLabel?: string;
 };
 
 const EMPTY_VALUES = {
@@ -55,6 +61,9 @@ export function ExpenseForm({
   onSubmit,
   disabled,
   loading,
+  lockedPayment,
+  lockAmountAndDate,
+  submitLabel = "Guardar gasto",
 }: ExpenseFormProps) {
   const { cards, isLoading: cardsLoading } = useGetCards();
   const activeCards = useMemo(
@@ -85,6 +94,7 @@ export function ExpenseForm({
   // Una tarjeta recordada que ya no está activa vuelve a efectivo.
   useEffect(() => {
     if (
+      lockedPayment === undefined &&
       !cardsLoading &&
       payingWithCard &&
       !activeCards.some((c) => c._id === paymentMethod)
@@ -92,7 +102,7 @@ export function ExpenseForm({
       form.setValue("paymentMethod", CASH_PAYMENT);
       form.setValue("msiMonths", "0");
     }
-  }, [ cardsLoading, payingWithCard, activeCards, paymentMethod, form ]);
+  }, [ lockedPayment, cardsLoading, payingWithCard, activeCards, paymentMethod, form ]);
 
   const handleSubmit = useCallback(
     (data: ExpenseFormInput) => {
@@ -135,12 +145,15 @@ export function ExpenseForm({
                 <FormControl>
                   <CurrencyInput
                     placeholder="0.00"
-                    disabled={disabled}
+                    disabled={disabled || lockAmountAndDate}
                     value={field.value}
                     onChange={(v) => field.onChange(v ?? "")}
                     onChangeValue={() => { }}
                   />
                 </FormControl>
+                {lockAmountAndDate && (
+                  <FormDescription>{CARD_LOCK_MESSAGE}</FormDescription>
+                )}
                 <FormMessage />
               </FormItem>
             )}
@@ -163,7 +176,7 @@ export function ExpenseForm({
                         : undefined
                     }
                     onChange={(day) => field.onChange(day)}
-                    disabled={disabled}
+                    disabled={disabled || lockAmountAndDate}
                   />
                 </FormControl>
                 <FormDescription>Fecha en que ocurrió el gasto</FormDescription>
@@ -225,7 +238,12 @@ export function ExpenseForm({
         />
 
         {/* Método de pago / meses sin intereses */}
-        {activeCards.length > 0 && (
+        {lockedPayment !== undefined ? (
+          <div className="space-y-2">
+            <p className="text-sm font-medium">¿Cómo pagaste?</p>
+            <p className="text-sm text-muted-foreground">{lockedPayment}</p>
+          </div>
+        ) : activeCards.length > 0 && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField
               control={form.control}
@@ -297,7 +315,7 @@ export function ExpenseForm({
           disabled={disabled || loading}
           className="h-11 w-full"
           size="lg">
-          {loading ? "Guardando..." : "Guardar gasto"}
+          {loading ? "Guardando..." : submitLabel}
         </Button>
       </form>
     </Form>

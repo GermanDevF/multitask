@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Money } from "@/components/gadgets/money";
 
 import { useGetExpenses } from "../api/use-get-expenses";
+import { useEditExpense } from "../hooks/use-edit-expense";
 import { useNewExpense } from "../hooks/use-new-expense";
 import {
   calculateBalances,
@@ -32,6 +33,7 @@ import { ExpensesBarChart } from "./expenses-bar-chart";
 export function ExpensesDashboard() {
   const { expenses, isLoading } = useGetExpenses();
   const newExpense = useNewExpense();
+  const editExpense = useEditExpense();
 
   const domainExpenses = useMemo(
     () =>
@@ -217,7 +219,7 @@ export function ExpensesDashboard() {
             columns={expenseColumns}
             data={expenses}
             loading={isLoading}
-            onEdit={() => { }}
+            onEdit={(row) => editExpense.onOpen(row._id)}
           />
         </div>
       </div>
