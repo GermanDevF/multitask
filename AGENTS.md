@@ -43,6 +43,7 @@ Reglas:
 - Toda compra con tarjeta entra como **gasto** (`expenses.create` con `cardId` y `msiMonths?`, que crea su cargo en la misma mutación) y cuenta completa el día de la compra, aunque sea a MSI. `expenses.remove` borra también su cargo y cuotas. Intereses, comisiones y saldo inicial se registran directo en la tarjeta y no son gasto. La app **no calcula intereses**.
 - **Inicio**: la query `api.home.summary` recibe `now`, `monthStart` y `monthEnd` (exclusivo), calculados **una vez en el cliente** con `localMonthBounds` (`src/features/home/lib/month-bounds.ts`, usado por `use-get-home-summary.ts`). Convex corre en UTC y `Date.now()` dentro de una query no es reactivo, así que nunca se calcula el mes en el servidor. La lógica pura está en `convex/lib/home.ts`. `getInstallmentsDashboard` ya no existe.
 - **Ingresos**: los abonos de préstamos cuentan como ingreso leyéndolos **al vuelo** de `payments`; nunca se copian a `incomes`. La query `api.incomes.month` recibe `monthStart`/`monthEnd` del cliente (`localMonthBounds`) y devuelve el balance (`buildMonthBalance`, `convex/lib/incomes.ts`). Las quincenas pendientes se calculan **en el cliente** con `pendingOccurrences` (`src/features/incomes/domain/recurring.ts`, hora local); nada se registra solo: el usuario confirma cada una o la omite (`skippedOccurrences`). Archivar un ingreso fijo conserva sus ingresos. La gráfica de flujo del inicio usa `api.incomes.flow`, que recibe los límites de los últimos 6 meses calculados en el cliente (`lastMonthsBounds`) y suma con `buildMonthlyFlow` (misma regla que `buildMonthBalance`).
+- **Estado del mes por deudor** (`buildDebtorStatuses` en `convex/lib/debtorStatus.ts`, servido por `api.debtors.listWithStatus` con `now`, `monthStart`, `monthEnd` de `localMonthBounds`): se calcula por cuotas, no por pagos. `OVERDUE` si hay saldo vencido; si no, `PENDING` si queda saldo en cuotas del mes; `PAID` ("Pagado este mes") si tuvo cuotas en el mes y todas están pagadas; `NONE` si no tuvo cuotas en el mes.
 - Hábitos de gastos (racha, mes a la fecha) en `src/features/expenses/domain/habits.ts`; totales por mes en `monthlyTotals` (`domain/monthly.ts`).
 - Montos en mutaciones: `assertPositiveCents` (`convex/lib/money.ts`) exige entero > 0 (`expenses.create`, `loans.registerPayment`, mutaciones de `cards`, `incomes` e `incomeSources`).
 - El código de Convex importa helpers compartidos con rutas **relativas** a `convex/lib/` (el alias `@/` no existe en Convex), p. ej. `formatMXN` desde `convex/lib/money.ts`; el código de `src` usa `@/lib/money`.
@@ -64,6 +65,11 @@ Regla de edición de préstamos:
 
 - **Sin pagos**: al cambiar monto, cuotas, frecuencia o fechas se regeneran todas las cuotas con el mismo reparto que al crear.
 - **Con pagos**: monto, cuotas, frecuencia y fechas quedan bloqueados (en el formulario y rechazados en la mutación); solo se editan deudor y notas.
+
+Regla de edición de gastos (`convex/lib/expenseEdit.ts`, `api.expenses.update`):
+
+- **Efectivo**: se edita completo.
+- **Con tarjeta** (`cardId`): monto y fecha bloqueados (en el formulario con `canEditAmountAndDate` y rechazados en la mutación con `assertExpenseEdit`); descripción, categoría y quién pagó sí se editan.
 
 Regla de tarjetas:
 

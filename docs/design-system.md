@@ -16,7 +16,7 @@ Definidos en `src/app/globals.css` y expuestos como utilidades Tailwind (`bg-gad
 | `--gadget-loans` | Gadget préstamos/deudores (inicio del gradiente y fondo base de `GadgetTile`) | `#5b5bf7` (4.90:1 con blanco) | `#5b5bf7` |
 | `--gadget-loans-end` | Fin del gradiente de préstamos | `#7c4ddb` (5.33:1 con blanco) | `#7c4ddb` |
 | `--gadget-expenses` | Gadget gastos | `#1f6f5c` | `#1f6f5c` |
-| `--gadget-expenses-foreground` | Texto sobre `--gadget-expenses` (también botón/FAB de gasto y celebración) | `#ffffff` | `#ffffff` |
+| `--gadget-expenses-foreground` | Texto sobre `--gadget-expenses` (también botón de gasto, "+" de `BottomNav` y celebración) | `#ffffff` | `#ffffff` |
 | `--gadget-cards` | Gadget tarjetas de crédito (tile del inicio, tarjetas de `/cards`, resumen del detalle) | `#9b3d6b` (6.4:1 con blanco) | `#9b3d6b` |
 | `--gadget-cards-foreground` | Texto sobre `--gadget-cards` | `#ffffff` | `#ffffff` |
 | `--gadget-incomes` | Gadget ingresos (tile "Balance del mes", resumen de `/incomes`) | `#1d5f9e` (6.6:1 con blanco) | `#1d5f9e` |
@@ -51,6 +51,13 @@ Cada gadget nuevo recibe su propio token `--gadget-<nombre>`. Los valores finale
 - Todo se desactiva con `prefers-reduced-motion`.
 - Nada de animación que estorbe o retrase registrar un gasto.
 
+## Móvil
+
+- Punto de corte: móvil = `< md` (768 px). En `md+` se usan barra lateral, tablas y `QuickExpenseButton`; en móvil, `BottomNav` y listas de tarjetas.
+- Áreas táctiles nuevas ≥ 44 px (`size-11` / `min-h-11`).
+- `SidebarInset` deja `pb-[calc(4.5rem+env(safe-area-inset-bottom))]` en móvil para no quedar bajo `BottomNav`.
+- `DialogContent` tiene `max-h-[90dvh]` con scroll; `SheetContent` lateral ocupa todo el ancho en móvil y hace scroll.
+
 ## Componentes base
 
 En `src/components/gadgets/`:
@@ -62,7 +69,11 @@ En `src/components/gadgets/`:
 - `<HeaderVerifiedBadge />`: versión del encabezado (`site-header-dashboard.tsx`); devuelve `null` en `/dashboard` porque el saludo del inicio ya muestra `VerifiedBadge`.
 - `<CalcBreakdown title rows={[{ label, cents }]} totalLabel>trigger</CalcBreakdown>`: popover "ver cálculo" con las filas y su suma.
 
-- `<QuickExpenseButton />` (`quick-expense-button.tsx`, sin props; encabezado, visible desde sm) y `<QuickExpenseFab />` (sin props; flotante en móvil, oculto desde sm, respeta `safe-area-inset-bottom`, `aria-label="Registrar gasto"`): ambos llaman a `useNewExpense().onOpen` y abren el diálogo global de gasto, que recuerda la última categoría y persona.
+- `<QuickExpenseButton />` (`quick-expense-button.tsx`, sin props; encabezado, visible desde `md`) y el botón central "+" de `BottomNav` (`aria-label="Registrar gasto"`): ambos llaman a `useNewExpense().onOpen` y abren el diálogo global de gasto, que recuerda la última categoría y persona.
+- `<BottomNav />` (`src/components/layout/bottom-nav.tsx`, sin props; solo `< md`, fija abajo, respeta `safe-area-inset-bottom`): Inicio, Deudores, "+" de gasto, Gastos y "Más". Las secciones salen de `NAV_ITEMS`/`MORE_ITEMS` (`nav-items.ts`, con `isPathActive`); "Más" se marca activo si la ruta está en `MORE_ITEMS`.
+- `<MoreSheet />` (`more-sheet.tsx`, sin props): sheet inferior con `MORE_ITEMS`, tema y cerrar sesión. Se abre con `useMoreSheet` (zustand, `src/hooks/use-more-sheet.ts`).
+- `<DebtorsMobileList />` (`src/features/debtors/components/`): tarjetas con saldo y estado del mes (vencido, falta, pagado este mes, sin cuotas) desde `api.debtors.listWithStatus`.
+- `<ExpensesMobileList expenses isLoading />` (`src/features/expenses/components/`): gastos agrupados por día (`groupExpensesByDay`, `domain/by-day.ts`; "Hoy", "Ayer") con total por día, de 30 en 30 con "Ver más"; tocar uno abre `EditExpenseDialog`.
 - `celebrate({ amountCents, streakDays })` (`celebration.tsx`): toast de sonner "¡Listo! <Money/> guardado" y, con racha ≥ 2, "llevas N días seguidos". Dura 4 s; animación `motion-safe:` de 300 ms. La racha sale de `currentStreak` en `src/features/expenses/domain/habits.ts`.
 
 ## Prueba guardián
