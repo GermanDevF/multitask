@@ -3,6 +3,8 @@ import { mutation, query } from "./_generated/server";
 import { ConvexError, v } from "convex/values";
 import { assertPositiveCents } from "./lib/money";
 import { deleteCharge, insertCharge } from "./lib/cardCharges";
+import { assertExpenseEdit } from "./lib/expenseEdit";
+import { asUserError } from "./lib/userError";
 
 export const list = query({
   args: {
@@ -91,6 +93,51 @@ export const create = mutation({
       });
     }
     return expenseId;
+  },
+});
+
+export const update = mutation({
+  args: {
+    id: v.id("expenses"),
+    description: v.string(),
+    category: v.string(),
+    paidByName: v.string(),
+    amountCents: v.optional(v.number()),
+    date: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Sin autorización");
+
+    const expense = await ctx.db.get(args.id);
+    if (!expense) throw new Error("Gasto no encontrado");
+
+    asUserError(() => {
+      assertExpenseEdit(expense, args);
+      if (!args.category.trim()) throw new Error("La categoría es obligatoria");
+    });
+
+    const now = Date.now();
+    const description = args.description.trim();
+    await ctx.db.patch(args.id, {
+      description,
+      category: args.category.trim(),
+      paidByName: args.paidByName.trim(),
+      ...(args.amountCents !== undefined && { amountCents: args.amountCents }),
+      ...(args.date !== undefined && { date: args.date }),
+      updatedAt: now,
+    });
+
+    if (expense.cardId) {
+      const charges = await ctx.db
+        .query("cardCharges")
+        .withIndex("by_expense", (q) => q.eq("expenseId", args.id))
+        .collect();
+      for (const charge of charges) {
+        await ctx.db.patch(charge._id, { description, updatedAt: now });
+      }
+    }
+    return null;
   },
 });
 

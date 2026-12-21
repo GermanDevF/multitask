@@ -19,6 +19,7 @@ import type * as lib_cardCharges from "../lib/cardCharges.js";
 import type * as lib_cards from "../lib/cards.js";
 import type * as lib_cleanup from "../lib/cleanup.js";
 import type * as lib_debtorStatus from "../lib/debtorStatus.js";
+import type * as lib_expenseEdit from "../lib/expenseEdit.js";
 import type * as lib_home from "../lib/home.js";
 import type * as lib_incomes from "../lib/incomes.js";
 import type * as lib_installments from "../lib/installments.js";
@@ -57,6 +58,7 @@ declare const fullApi: ApiFromModules<{
   "lib/cards": typeof lib_cards;
   "lib/cleanup": typeof lib_cleanup;
   "lib/debtorStatus": typeof lib_debtorStatus;
+  "lib/expenseEdit": typeof lib_expenseEdit;
   "lib/home": typeof lib_home;
   "lib/incomes": typeof lib_incomes;
   "lib/installments": typeof lib_installments;
