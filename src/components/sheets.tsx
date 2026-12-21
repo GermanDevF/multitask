@@ -5,6 +5,7 @@ import { useState } from "react";
 import { CardChargeDialog } from "@/features/cards/components/card-charge-dialog";
 import { CardPaymentDialog } from "@/features/cards/components/card-payment-dialog";
 import { EditCardSheet } from "@/features/cards/components/edit-card-sheet";
+import { ImportStatementDialog } from "@/features/cards/components/import-statement-dialog";
 import { NewCardSheet } from "@/features/cards/components/new-card-sheet";
 import { NewDebtorSheet } from "@/features/debtors/components/new-debtor-sheet";
 import { EditDebtorSheet } from "@/features/debtors/components/edit-debtor-sheet";
@@ -27,6 +28,7 @@ export function Sheets() {
       <EditCardSheet />
       <CardPaymentDialog />
       <CardChargeDialog />
+      <ImportStatementDialog />
     </>
   );
 }

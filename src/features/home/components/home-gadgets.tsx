@@ -193,7 +193,7 @@ export function CardsTile({ cards }: CardsTileProps) {
         </p>
         <button
           type="button"
-          onClick={onNewCard}
+          onClick={() => onNewCard()}
           className={cn(
             tileAction,
             "mt-auto bg-gadget-cards-foreground text-gadget-cards outline-gadget-cards-foreground",

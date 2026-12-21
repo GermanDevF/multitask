@@ -22,9 +22,10 @@ Glosario:
 - **Gasto**: egreso del hogar.
 - **Prorrateo**: reparto de un gasto entre personas; se calcula al vuelo, no hay porcentajes guardados.
 - **Tarjeta**: tarjeta de crédito propia (lo que **tú debes**) con día de corte (`closingDay`) y día límite de pago (`dueDay`).
-- **Cargo**: lo que sube la deuda de una tarjeta (`cardCharges`): compra de contado o a MSI, interés, comisión o saldo inicial.
+- **Cargo**: lo que sube la deuda de una tarjeta (`cardCharges`): compra de contado o a MSI, interés, comisión, saldo inicial o ajuste (`ADJUSTMENT`).
 - **Cuota MSI**: parte mensual de una compra a meses sin intereses (`cardInstallments`); no guarda fecha, su periodo se deriva.
-- **Periodo / estado de cuenta**: movimientos entre dos cortes; se **calcula**, no se guarda.
+- **Periodo**: movimientos entre dos cortes; se **calcula**, no se guarda.
+- **Estado de cuenta del banco**: PDF que se adjunta para cuadrar una tarjeta; se guarda su resumen en `cardStatements` (un registro por corte).
 - **Pago a tarjeta**: abono que baja la deuda (`cardPayments`); no es gasto.
 
 Reglas:
@@ -62,7 +63,16 @@ Regla de edición de préstamos:
 Regla de tarjetas:
 
 - Los movimientos no se editan, se borran (pagos, cargos manuales y compras MSI sin gasto); las compras ligadas a un gasto se corrigen borrando el gasto.
-- Una tarjeta solo se cierra (`CLOSED`) con saldo 0. `cards.remove` la elimina con sus cargos, cuotas MSI y pagos; los gastos pagados con ella se conservan sin `cardId`.
+- Una tarjeta solo se cierra (`CLOSED`) con saldo 0. `cards.remove` la elimina con sus cargos, cuotas MSI, pagos y estados de cuenta; los gastos pagados con ella se conservan sin `cardId`.
+- Las compras a meses capturadas al dar de alta la tarjeta son `OPENING_BALANCE` (deuda previa), aunque se anclen en cortes posteriores.
+
+Regla de estados de cuenta (`src/features/cards/statements/`):
+
+- El PDF se lee **en el navegador** con `unpdf` (`extract.ts`) y nunca se sube. Lectores por banco en `parse.ts` (Nu y RappiCard); el PDF de cuenta de Mercado Pago se rechaza porque no es de tarjeta.
+- Un estado de cuenta **solo cuadra la tarjeta**: nunca crea ni modifica gastos del hogar. Las compras que falten se registran como cargos de la tarjeta sin gasto.
+- La deuda del banco es siempre pago para no generar intereses + saldo a meses (el "saldo deudor total" de Nu viene en $0.00).
+- `reconcileStatement` compara contra `balanceAtClosing` y empareja por monto exacto a ±3 días; `projectBalance` da el saldo resultante y el ajuste. El usuario confirma cada sugerencia; `cards.applyStatement` guarda el corte y lo confirmado, y rechaza un corte repetido o más viejo que el último aplicado.
+- Fixtures de prueba en `tests/cards/fixtures/` solo **anonimizados**; los PDF reales viven en `src/assets/bank-statements/` y están en `.gitignore`.
 
 ## Convenciones
 

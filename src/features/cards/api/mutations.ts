@@ -9,3 +9,4 @@ export const useRegisterCardPayment = () => useCardMutation(api.cards.registerPa
 export const useAddCardCharge = () => useCardMutation(api.cards.addCharge);
 export const useRemoveCardPayment = () => useCardMutation(api.cards.removePayment);
 export const useRemoveCardCharge = () => useCardMutation(api.cards.removeCharge);
+export const useApplyStatement = () => useCardMutation(api.cards.applyStatement);

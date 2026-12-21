@@ -18,6 +18,7 @@ export async function insertCharge(
     expenseId?: Id<"expenses">;
     msiMonths?: number;
     billedBefore?: number;
+    statementId?: Id<"cardStatements">;
   },
 ) {
   if (!Number.isFinite(charge.date)) throw new ConvexError("Fecha inválida");
@@ -37,6 +38,7 @@ export async function insertCharge(
     date: charge.date,
     expenseId: charge.expenseId,
     msiMonths: charge.msiMonths,
+    statementId: charge.statementId,
     currency: "MXN",
     createdAt: now,
     updatedAt: now,

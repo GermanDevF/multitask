@@ -13,20 +13,23 @@ import {
 import { errorMessage } from "@/lib/errors";
 import { moneyToCents } from "@/lib/utils";
 
-import { useCreateCard } from "../api/mutations";
+import { useApplyStatement, useCreateCard } from "../api/mutations";
 import { lastClosingDate, msiAnchorDate } from "../domain/statements";
 import { useNewCard } from "../hooks/use-new-card";
 import { CardFormInput } from "../schemas/card";
+import { statementSummary } from "../statements/statement-to-card";
 import { CardForm } from "./card-form";
 
 export function NewCardSheet() {
-  const { isOpen, onClose } = useNewCard();
+  const { isOpen, onClose, fromStatement } = useNewCard();
   const { mutate, isPending } = useCreateCard();
+  const applyStatement = useApplyStatement();
 
   const handleSubmit = useCallback(
     (data: CardFormInput) => {
       const now = Date.now();
       const closingDay = Number(data.closingDay);
+      const anchors = fromStatement?.anchors;
       mutate(
         {
           name: data.name,
@@ -34,31 +37,43 @@ export function NewCardSheet() {
           dueDay: Number(data.dueDay),
           creditLimitCents: data.creditLimit ? moneyToCents(data.creditLimit) : undefined,
           notes: data.notes.trim() || undefined,
+          issuer: fromStatement?.statement.issuer,
+          last4: fromStatement?.statement.last4,
           opening: {
             statementCents: data.statementAmount ? moneyToCents(data.statementAmount) : undefined,
-            statementDate: data.statementAmount ? lastClosingDate(now, closingDay) : undefined,
+            statementDate: data.statementAmount
+              ? (anchors?.statementDate ?? lastClosingDate(now, closingDay))
+              : undefined,
             unbilledCents: data.unbilledAmount ? moneyToCents(data.unbilledAmount) : undefined,
-            unbilledDate: data.unbilledAmount ? now : undefined,
+            unbilledDate: data.unbilledAmount ? (anchors?.unbilledDate ?? now) : undefined,
             msi: data.msi.map((m) => ({
               description: m.description,
               amountCents: moneyToCents(m.amount),
               months: Number(m.months),
               billedBefore: Number(m.billedBefore),
-              date: msiAnchorDate(now, closingDay, Number(m.billedBefore)),
+              date: anchors?.msiDate ?? msiAnchorDate(now, closingDay, Number(m.billedBefore)),
             })),
           },
         },
         {
-          onSuccess: () => {
+          onSuccess: (cardId) => {
             toast.success("Tarjeta agregada");
             onClose();
+            if (!fromStatement || !cardId) return;
+            applyStatement.mutate(
+              { cardId, statement: statementSummary(fromStatement.statement), items: [] },
+              {
+                onError: (error) =>
+                  toast.error(errorMessage(error, "No se pudo registrar el estado de cuenta.")),
+              },
+            );
           },
           onError: (error) =>
             toast.error(errorMessage(error, "No se pudo agregar la tarjeta. Intenta nuevamente.")),
         },
       );
     },
-    [mutate, onClose],
+    [mutate, onClose, fromStatement, applyStatement],
   );
 
   return (
@@ -67,11 +82,20 @@ export function NewCardSheet() {
         <SheetHeader>
           <SheetTitle>Nueva tarjeta</SheetTitle>
           <SheetDescription>
-            Da de alta una tarjeta de crédito para llevar lo que debes y cuándo pagarlo.
+            {fromStatement
+              ? "Revisa los datos que tomamos de tu estado de cuenta antes de agregarla."
+              : "Da de alta una tarjeta de crédito para llevar lo que debes y cuándo pagarlo."}
           </SheetDescription>
         </SheetHeader>
         <div className="mt-6">
-          <CardForm withOpeningDebt submitLabel="Agregar tarjeta" onSubmit={handleSubmit} loading={isPending} />
+          <CardForm
+            key={fromStatement?.statement.closingDate ?? "manual"}
+            defaultValues={fromStatement?.form}
+            withOpeningDebt
+            submitLabel="Agregar tarjeta"
+            onSubmit={handleSubmit}
+            loading={isPending || applyStatement.isPending}
+          />
         </div>
       </SheetContent>
     </Sheet>

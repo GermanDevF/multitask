@@ -7,12 +7,14 @@ import { assertPositiveCents } from "./lib/money";
 import { assertDayOfMonth, cardBalanceCents } from "./lib/cards";
 import { deleteCharge, insertCharge } from "./lib/cardCharges";
 import { asUserError } from "./lib/userError";
+import { cardIssuer } from "./schema/cards";
 
 export type CardWithMovements = {
   card: Doc<"cards">;
   charges: Doc<"cardCharges">[];
   installments: Doc<"cardInstallments">[];
   payments: Doc<"cardPayments">[];
+  statements: Doc<"cardStatements">[];
 };
 
 async function requireUser(ctx: QueryCtx) {
@@ -29,12 +31,16 @@ async function requireCard(ctx: QueryCtx, userId: Id<"users">, cardId: Id<"cards
 }
 
 async function loadMovements(ctx: QueryCtx, card: Doc<"cards">): Promise<CardWithMovements> {
-  const [charges, installments, payments] = await Promise.all([
+  const [charges, installments, payments, statements] = await Promise.all([
     ctx.db.query("cardCharges").withIndex("by_card", (q) => q.eq("cardId", card._id)).collect(),
     ctx.db.query("cardInstallments").withIndex("by_card", (q) => q.eq("cardId", card._id)).collect(),
     ctx.db.query("cardPayments").withIndex("by_card", (q) => q.eq("cardId", card._id)).collect(),
+    ctx.db
+      .query("cardStatements")
+      .withIndex("by_card_closing", (q) => q.eq("cardId", card._id))
+      .collect(),
   ]);
-  return { card, charges, installments, payments };
+  return { card, charges, installments, payments, statements };
 }
 
 function validateCardFields(args: {
@@ -42,8 +48,12 @@ function validateCardFields(args: {
   closingDay: number;
   dueDay: number;
   creditLimitCents?: number;
+  last4?: string;
 }) {
   if (!args.name.trim()) throw new ConvexError("El nombre es obligatorio");
+  if (args.last4 !== undefined && !/^\d{4}$/.test(args.last4)) {
+    throw new ConvexError("Los últimos dígitos de la tarjeta deben ser 4 números");
+  }
   asUserError(() => {
     assertDayOfMonth(args.closingDay, "corte");
     assertDayOfMonth(args.dueDay, "pago");
@@ -91,6 +101,8 @@ export const create = mutation({
     dueDay: v.number(),
     creditLimitCents: v.optional(v.number()),
     notes: v.optional(v.string()),
+    issuer: v.optional(cardIssuer),
+    last4: v.optional(v.string()),
     opening: v.optional(
       v.object({
         statementCents: v.optional(v.number()),
@@ -122,6 +134,8 @@ export const create = mutation({
       closingDay: args.closingDay,
       dueDay: args.dueDay,
       creditLimitCents: args.creditLimitCents,
+      issuer: args.issuer,
+      last4: args.last4,
       status: "ACTIVE",
       notes: args.notes?.trim() || undefined,
       currency: "MXN",
@@ -157,7 +171,7 @@ export const create = mutation({
       await insertCharge(ctx, {
         userId,
         cardId,
-        kind: "PURCHASE",
+        kind: "OPENING_BALANCE",
         description: m.description,
         amountCents: m.amountCents,
         date: m.date,
@@ -177,6 +191,8 @@ export const update = mutation({
     dueDay: v.number(),
     creditLimitCents: v.optional(v.number()),
     notes: v.optional(v.string()),
+    issuer: v.optional(cardIssuer),
+    last4: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await requireUser(ctx);
@@ -187,6 +203,8 @@ export const update = mutation({
       closingDay: args.closingDay,
       dueDay: args.dueDay,
       creditLimitCents: args.creditLimitCents,
+      ...(args.issuer !== undefined && { issuer: args.issuer }),
+      ...(args.last4 !== undefined && { last4: args.last4 }),
       notes: args.notes?.trim() || undefined,
       updatedAt: Date.now(),
     });
@@ -211,7 +229,7 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     const userId = await requireUser(ctx);
     const card = await requireCard(ctx, userId, args.cardId);
-    const { charges, installments, payments } = await loadMovements(ctx, card);
+    const { charges, installments, payments, statements } = await loadMovements(ctx, card);
     const expenses = await ctx.db
       .query("expenses")
       .withIndex("by_card", (q) => q.eq("cardId", args.cardId))
@@ -224,6 +242,7 @@ export const remove = mutation({
     for (const installment of installments) await ctx.db.delete(installment._id);
     for (const charge of charges) await ctx.db.delete(charge._id);
     for (const payment of payments) await ctx.db.delete(payment._id);
+    for (const statement of statements) await ctx.db.delete(statement._id);
     await ctx.db.delete(args.cardId);
   },
 });
@@ -293,5 +312,130 @@ export const removeCharge = mutation({
       throw new ConvexError("Esta compra viene de un gasto: bórrala desde Gastos");
     }
     await deleteCharge(ctx, args.chargeId);
+  },
+});
+
+const STATEMENT_CHARGE_KINDS = {
+  PURCHASE: "PURCHASE",
+  INTEREST: "INTEREST",
+  FEE: "FEE",
+  ADJUSTMENT: "ADJUSTMENT",
+} as const;
+
+/** Registra un estado de cuenta y los movimientos que el usuario confirmó para cuadrar la tarjeta. */
+export const applyStatement = mutation({
+  args: {
+    cardId: v.id("cards"),
+    statement: v.object({
+      issuer: cardIssuer,
+      last4: v.string(),
+      periodStart: v.number(),
+      closingDate: v.number(),
+      dueDate: v.number(),
+      noInterestPaymentCents: v.number(),
+      msiBalanceCents: v.number(),
+      creditLimitCents: v.optional(v.number()),
+    }),
+    items: v.array(
+      v.object({
+        type: v.union(
+          v.literal("PURCHASE"),
+          v.literal("INTEREST"),
+          v.literal("FEE"),
+          v.literal("ADJUSTMENT"),
+          v.literal("PAYMENT"),
+          v.literal("CREDIT_ADJUSTMENT"),
+        ),
+        description: v.string(),
+        amountCents: v.number(),
+        date: v.number(),
+      }),
+    ),
+  },
+  handler: async (ctx, args) => {
+    const userId = await requireUser(ctx);
+    const card = await requireCard(ctx, userId, args.cardId);
+    const s = args.statement;
+
+    if (card.last4 && card.last4 !== s.last4) {
+      throw new ConvexError(
+        `Este estado de cuenta es de la tarjeta terminación ${s.last4}, no de ${card.name} (${card.last4})`,
+      );
+    }
+    if (![s.periodStart, s.closingDate, s.dueDate].every(Number.isFinite)) {
+      throw new ConvexError("Fechas del estado de cuenta inválidas");
+    }
+    asUserError(() => {
+      if (s.noInterestPaymentCents !== 0) assertPositiveCents(s.noInterestPaymentCents);
+      if (s.msiBalanceCents !== 0) assertPositiveCents(s.msiBalanceCents);
+      for (const item of args.items) assertPositiveCents(item.amountCents);
+    });
+    const duplicate = await ctx.db
+      .query("cardStatements")
+      .withIndex("by_card_closing", (q) =>
+        q.eq("cardId", args.cardId).eq("closingDate", s.closingDate),
+      )
+      .first();
+    if (duplicate) throw new ConvexError("Este estado de cuenta ya se aplicó a la tarjeta");
+    const newer = await ctx.db
+      .query("cardStatements")
+      .withIndex("by_card_closing", (q) =>
+        q.eq("cardId", args.cardId).gt("closingDate", s.closingDate),
+      )
+      .first();
+    if (newer) {
+      throw new ConvexError("Ya aplicaste un estado de cuenta más reciente de esta tarjeta");
+    }
+
+    const now = Date.now();
+    const statementId = await ctx.db.insert("cardStatements", {
+      userId,
+      cardId: args.cardId,
+      issuer: s.issuer,
+      periodStart: s.periodStart,
+      closingDate: s.closingDate,
+      dueDate: s.dueDate,
+      noInterestPaymentCents: s.noInterestPaymentCents,
+      msiBalanceCents: s.msiBalanceCents,
+      totalDebtCents: s.noInterestPaymentCents + s.msiBalanceCents,
+      creditLimitCents: s.creditLimitCents,
+      appliedAt: now,
+      currency: "MXN",
+    });
+
+    for (const item of args.items) {
+      if (item.type === "PAYMENT" || item.type === "CREDIT_ADJUSTMENT") {
+        if (!Number.isFinite(item.date)) throw new ConvexError("Fecha inválida");
+        await ctx.db.insert("cardPayments", {
+          userId,
+          cardId: args.cardId,
+          amountCents: item.amountCents,
+          date: item.date,
+          notes:
+            item.type === "CREDIT_ADJUSTMENT"
+              ? "Ajuste por estado de cuenta"
+              : item.description.trim() || undefined,
+          statementId,
+          currency: "MXN",
+          createdAt: now,
+          updatedAt: now,
+        });
+      } else {
+        await insertCharge(ctx, {
+          userId,
+          cardId: args.cardId,
+          kind: STATEMENT_CHARGE_KINDS[item.type],
+          description: item.description.trim() || "Cargo del estado de cuenta",
+          amountCents: item.amountCents,
+          date: item.date,
+          statementId,
+        });
+      }
+    }
+
+    if (!card.issuer || !card.last4) {
+      await ctx.db.patch(args.cardId, { issuer: s.issuer, last4: s.last4, updatedAt: now });
+    }
+    return statementId;
   },
 });

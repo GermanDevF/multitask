@@ -1,4 +1,4 @@
-export { cardCharges, cardInstallments, cardPayments, cards } from "./cards";
+export { cardCharges, cardInstallments, cardPayments, cardStatements, cards } from "./cards";
 export { debtors } from "./debtors";
 export { expenses } from "./expenses";
 export { installments } from "./installments";

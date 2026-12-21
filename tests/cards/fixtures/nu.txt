@@ -1,0 +1,183 @@
+Página 1 de 8¡Hola, Titular!
+Este es tu estado de cuenta de diciembre
+TITULAR DE PRUEBA
+CALLE DE PRUEBA 1
+COLONIA DE PRUEBA
+00000
+Producto: Tarjeta de Crédito Nu, Oro
+Número de tarjeta: XXXX-XXXX-XXXX-1234
+RFC: XAXX010101000
+CLABE: 000000000000000000
+TU PAGO REQUERIDO ESTE PERIODO
+Periodo: 15 NOV 2026 al 14 DIC 2026
+Fecha de corte: 14 DIC 2026
+Número de días en el periodo: 30 días
+Fecha límite de pago1: Lunes, 28 DIC 2026
+Pago para no generar intereses2: $4,585.09
+Pago mínimo + compras y
+cargos diferidos a meses3: $0.00
+Pago mínimo4: $0.00
+CUÁNTO PAGARÍAS POR TUS COMPRAS REGULARES (NO A MESES)5
+Si pagas mensualmente... ... terminarías de pagar en ... y pagarías de intereses6
+El pago mínimo $0.00 40 meses $6,905.29
+2 veces el pago mínimo $0.00 11 meses $1,542.97
+5 veces el pago mínimo $0.00 5 meses $549.47
+El pago para no generar intereses $4,585.09 este periodo $0.00
+Esta tabla te ayuda a entender el impacto de tus pagos en el costo y la duración de tu deuda, asumiendo que no realizarás
+más compras o disposiciones de efectivo, que harás los pagos de tu tarjeta a tiempo y que la tasa de interés de la tarjeta no
+cambia. Los cálculos no consideran el saldo pendiente de compras o cargos diferidos a meses ni las comisiones que se
+pudieran generar por anualidad, administración o por el uso de que se haga de la tarjeta.
+RESUMEN DE CARGOS Y ABONOS DEL PERIODO
+Adeudo del periodo anterior = $3,130.17
+Cargos regulares (no a meses) + $5,885.15
+Cargos y compras a meses (capital)7 + $0.00
+Monto de intereses8 + $0.00
+Monto de comisiones + $0.00
+IVA de intereses y comisiones9 + $0.00
+Pagos y abonos - $4,430.23
+PAGO PARA NO GENERAR INTERESES2 = $4,585.09
+INDICADORES DEL COSTO ANUAL DE LA TARJETA
+Monto de intereses pagados en los
+últimos 12 meses10 $84.53
+Monto de comisiones totales pagadas
+en los últimos 12 meses $0.00
+Monto de anualidad o comisiones por
+administración pagadas en los últimos
+12 meses
+NA
+CAT11
+0.00% Sin IVA
+TASA DE INTERÉS ANUAL
+ORDINARIA (FIJA)
+69.00%
+MENSAJES IMPORTANTES
+Sin información
+NIVEL DE USO DE TU TARJETA
+Saldo cargos regulares $4,585.09
+Saldo cargos a meses $0.00
+Saldo deudor total12 $0.00
+Límite de crédito $25,000.00
+Crédito disponible $69.79
+Crédito disponible para disposiciones
+de efectivo $69.79
+Compara tu tarjeta con otras en:
+https://tarjetas.condusef.gob.mx/index.php
+https://comparador.banxico.org.mx
+Notas: Todos los importes están expresados en moneda nacional y se encuentran redondeados a dos decimales.
+Ver notas en la sección “NOTAS ACLARATORIAS” en este estado de cuenta.
+Número de tarjeta: XXXX-XXXX-XXXX-1234
+Página 2 de 8
+MENSAJES ADICIONALES
+Comisiones que correspondan a penalidades para el Usuario
+Incumplir tus obligaciones te puede generar comisiones o intereses moratorios.
+Exceder la capacidad de pago
+Contratar créditos que excedan tu capacidad de pago afecta tu historial crediticio.
+Consecuencias de realizar solamente el pago mínimo
+Realizar sólo el pago mínimo aumenta el tiempo de pago y el costo de la deuda.
+SALDO SOBRE EL QUE SE CALCULARON LOS INTERESES DEL PERIODO
+Tipo de intereses (Calculados con
+las metodologías pactadas en el
+contrato de adhesión)
+Saldo base para cálculo
+de los intereses
+Núm. de días
+del periodo
+Tasa de interés
+anual aplicable13 Monto de
+intereses
+Ordinarios $0.00 NA 69.00% $0.00
+Moratorios $0.00 NA 0.00% $0.00
+De saldo revolvente a tasa
+preferencial NA NA NA NA
+De compras y cargos diferidos a
+meses con intereses $0.00 NA 0.00% $0.00
+Ordinarios NA NA NA NA
+DISTRIBUCIÓN DE TU ÚLTIMO PAGO
+Pagos y abonos Compras y cargos
+regulares
+Compras y cargos
+diferidos a meses
+sin intereses
+Compras y cargos
+diferidos a meses
+con intereses
+Intereses y
+Comisiones Saldo a favor
+IVA de intereses y
+comisiones
+$10,100.00 $10,100.00 $0.00 $0.00 $0.00 $0.00 $0.00
+Notas: Ver notas en la sección “NOTAS ACLARATORIAS” en este estado de cuenta
+Número de tarjeta: XXXX-XXXX-XXXX-1234
+Página 3 de 8
+Notas: Ver notas en la sección “NOTAS ACLARATORIAS” en este estado de cuenta
+Número de tarjeta: XXXX-XXXX-XXXX-1234
+Página 4 de 8
+CARGOS, ABONOS Y COMPRAS REGULARES (NO A MESES)
+Tarjeta titular: TITULAR DE PRUEBA
+Fecha de la
+operación Fecha de cargo MontoDescripción del movimiento
+19 NOV 2026 19 NOV 2026 Compensación SPEI | RFC: S.I. -$0.01
+17 NOV 2026 17 NOV 2026 Compensación SPEI | RFC: S.I. -$0.02
+21 NOV 2026 21 NOV 2026 Compensación SPEI | RFC: S.I. -$0.01
+20 NOV 2026 20 NOV 2026 Compensación SPEI | RFC: S.I. -$0.01
+20 NOV 2026 20 NOV 2026 Compensación SPEI | RFC: S.I. -$0.01
+13 NOV 2026 15 NOV 2026 Amazon | RFC: S.I. +$219.99
+Tarjeta virtual **** 5678
+13 NOV 2026 15 NOV 2026 Amazon | RFC: S.I. +$159.00
+Tarjeta virtual **** 5678
+13 NOV 2026 15 NOV 2026 Amazon | RFC: S.I. +$188.00
+Tarjeta virtual **** 5678
+13 NOV 2026 15 NOV 2026 Amazon | RFC: S.I. +$299.00
+Tarjeta virtual **** 5678
+14 NOV 2026 15 NOV 2026 Amazon | RFC: S.I. +$549.00
+Tarjeta virtual **** 5678
+15 NOV 2026 16 NOV 2026 Netflix | RFC: S.I. +$369.00
+Tarjeta virtual **** 5678
+15 NOV 2026 16 NOV 2026 Izzi App Pago | RFC: S.I. +$935.00
+Tarjeta virtual **** 5678
+15 NOV 2026 16 NOV 2026 Disney Plus | RFC: S.I. +$159.00
+Tarjeta virtual **** 5678
+17 NOV 2026 17 NOV 2026 Paypal *Crunchyroll | RFC: S.I. +$159.00
+Tarjeta virtual **** 5678
+Cambio (MXN 1 = $1.00) MXN 159.00
+16 NOV 2026 17 NOV 2026 ¡Gracias por tu pago! | RFC: S.I. -$600.00
+Abono (Transferencia SPEI)
+Notas: Ver notas en la sección “NOTAS ACLARATORIAS” en este estado de cuenta
+Número de tarjeta: XXXX-XXXX-XXXX-1234
+Página 5 de 8
+CARGOS, ABONOS Y COMPRAS REGULARES (NO A MESES)
+Tarjeta titular: TITULAR DE PRUEBA
+Fecha de la
+operación Fecha de cargo MontoDescripción del movimiento
+17 NOV 2026 25 NOV 2026 Plan de Pagos Fijos (25/noviembre) | RFC: S.I. -$2,530.17
+19 NOV 2026 19 NOV 2026 Amazon.Com Inc | RFC: S.I. +$50.00
+Tarjeta virtual **** 5678
+20 NOV 2026 21 NOV 2026 Smartfit | RFC: S.I. +$728.00
+Tarjeta virtual **** 5678
+20 NOV 2026 22 NOV 2026 Fruteria Welton Menude | RFC: S.I. +$900.00
+30 NOV 2026 30 NOV 2026 Oxxo Ind | RFC: S.I. +$56.00
+10 DIC 2026 11 DIC 2026 Merpago*Metlifemexico | RFC: S.I. +$36.33
+Tarjeta virtual **** 5678
+12 DIC 2026 12 DIC 2026 ¡Gracias por tu pago! | RFC: S.I. -$500.00
+Abono (Transferencia SPEI)
+12 DIC 2026 13 DIC 2026 Dlo*Uber Ride | RFC: S.I. +$119.96
+Tarjeta virtual **** 5678
+12 DIC 2026 13 DIC 2026 Stripe *Amazonprimesub | RFC: S.I. +$129.00
+Tarjeta virtual **** 5678
+12 DIC 2026 12 DIC 2026 ¡Gracias por tu pago! | RFC: S.I. -$400.00
+Abono (Transferencia SPEI)
+12 DIC 2026 13 DIC 2026 Dlo*Trans Uber Rides | RFC: S.I. +$279.94
+Tarjeta virtual **** 5678
+13 DIC 2026 13 DIC 2026 Spotify P4a7c08ecd | RFC: S.I. +$239.00
+Tarjeta virtual **** 5678
+12 DIC 2026 13 DIC 2026 ¡Gracias por tu pago! | RFC: S.I. -$400.00
+Abono (Transferencia SPEI)
+13 DIC 2026 13 DIC 2026 Dlo*Trans Uber Rides | RFC: S.I. +$309.93
+Tarjeta virtual **** 5678
+Notas: Ver notas en la sección “NOTAS ACLARATORIAS” en este estado de cuenta
+Número de tarjeta: XXXX-XXXX-XXXX-1234
+Página 6 de 8
++$5,885.15
+-$4,430.23
+Total de cargos
+Total de abonos

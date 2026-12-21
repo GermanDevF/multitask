@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, FileUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -26,6 +26,7 @@ import { buildCardStatement, periodKeyOf, type StatementPeriod } from "../domain
 import { useCardChargeDialog } from "../hooks/use-card-charge-dialog";
 import { useCardPaymentDialog } from "../hooks/use-card-payment-dialog";
 import { useEditCard } from "../hooks/use-edit-card";
+import { useImportStatement } from "../hooks/use-import-statement";
 import { formatDay, formatFullDay, STATUS_CLASSES, STATUS_LABELS } from "../lib/format";
 
 const KIND_LABELS = {
@@ -33,6 +34,7 @@ const KIND_LABELS = {
   INTEREST: "Intereses",
   FEE: "Comisión",
   OPENING_BALANCE: "Saldo inicial",
+  ADJUSTMENT: "Ajuste",
 } as const;
 
 function PeriodRow({ period }: { period: StatementPeriod }) {
@@ -77,6 +79,7 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
   const [now] = useState(() => Date.now());
   const { data, isLoading } = useGetCard(cardId);
   const onEdit = useEditCard((s) => s.onOpen);
+  const onImport = useImportStatement((s) => s.onOpen);
   const onPay = useCardPaymentDialog((s) => s.onOpen);
   const onCharge = useCardChargeDialog((s) => s.onOpen);
   const router = useRouter();
@@ -231,6 +234,10 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
               </Button>
             </>
           )}
+          <Button variant="outline" onClick={() => onImport(cardId)}>
+            <FileUp className="size-4" aria-hidden="true" />
+            Adjuntar estado de cuenta
+          </Button>
           <Button variant="outline" onClick={() => onEdit(cardId)}>
             <Pencil className="size-4" aria-hidden="true" />
             Editar

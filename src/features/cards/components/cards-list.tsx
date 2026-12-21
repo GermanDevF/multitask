@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { FileUp, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Money } from "@/components/gadgets/money";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { useGetCardsWithMovements } from "../api/use-get-cards-with-movements";
 import { buildCardStatement } from "../domain/statements";
+import { useImportStatement } from "../hooks/use-import-statement";
 import { useNewCard } from "../hooks/use-new-card";
 import { formatDay } from "../lib/format";
 
@@ -18,6 +19,7 @@ export function CardsList() {
   const [now] = useState(() => Date.now());
   const { cards, isLoading } = useGetCardsWithMovements();
   const onNewCard = useNewCard((s) => s.onOpen);
+  const onImport = useImportStatement((s) => s.onOpen);
 
   const rows = useMemo(
     () =>
@@ -39,10 +41,16 @@ export function CardsList() {
             Lo que debes en cada tarjeta y cuánto pagar para no generar intereses.
           </p>
         </div>
-        <Button onClick={onNewCard}>
-          <Plus className="size-4" aria-hidden="true" />
-          Agregar tarjeta
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => onImport()}>
+            <FileUp className="size-4" aria-hidden="true" />
+            Adjuntar estado de cuenta
+          </Button>
+          <Button onClick={() => onNewCard()}>
+            <Plus className="size-4" aria-hidden="true" />
+            Agregar tarjeta
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (
