@@ -52,6 +52,39 @@ export type MonthBalance = {
 
 type Dated = { amountCents: number };
 
+export type FlowMonth = {
+  monthStart: number;
+  incomeCents: number;
+  loanPaymentsCents: number;
+  expensesCents: number;
+  balanceCents: number;
+};
+
+/** Balance de cada mes entre límites consecutivos (`boundaries[i]` inclusivo, `boundaries[i + 1]` exclusivo). */
+export function buildMonthlyFlow(data: {
+  boundaries: number[];
+  incomes: (Dated & { date: number })[];
+  loanPayments: (Dated & { paymentDate: number })[];
+  expenses: (Dated & { date: number })[];
+}): FlowMonth[] {
+  return data.boundaries.slice(0, -1).map((monthStart, i) => {
+    const b = buildMonthBalance({
+      incomes: data.incomes,
+      loanPayments: data.loanPayments,
+      expenses: data.expenses,
+      monthStart,
+      monthEnd: data.boundaries[i + 1],
+    });
+    return {
+      monthStart,
+      incomeCents: b.incomeCents,
+      loanPaymentsCents: b.loanPaymentsCents,
+      expensesCents: b.expensesCents,
+      balanceCents: b.balanceCents,
+    };
+  });
+}
+
 export function buildMonthBalance(data: {
   incomes: (Dated & { date: number })[];
   loanPayments: (Dated & { paymentDate: number })[];

@@ -5,7 +5,12 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { incomeCategory } from "./schema/incomes";
 import { asUserError } from "./lib/userError";
 import { assertPositiveCents } from "./lib/money";
-import { buildMonthBalance, type MonthBalance } from "./lib/incomes";
+import {
+  buildMonthBalance,
+  buildMonthlyFlow,
+  type FlowMonth,
+  type MonthBalance,
+} from "./lib/incomes";
 
 const OCCURRENCE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -101,6 +106,43 @@ export const month = query({
       sources: sources.filter((s) => s.active),
       balance: buildMonthBalance({ incomes, loanPayments: payments, expenses, monthStart, monthEnd }),
     };
+  },
+});
+
+const MAX_FLOW_BOUNDARIES = 13;
+
+export const flow = query({
+  args: { boundaries: v.array(v.number()) },
+  handler: async (ctx, { boundaries }): Promise<FlowMonth[] | null> => {
+    if (
+      boundaries.length < 2 ||
+      boundaries.length > MAX_FLOW_BOUNDARIES ||
+      boundaries.some((b, i) => !Number.isFinite(b) || (i > 0 && b <= boundaries[i - 1]))
+    ) {
+      throw new Error("Límites de meses inválidos");
+    }
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return null;
+
+    const from = boundaries[0];
+    const to = boundaries[boundaries.length - 1];
+    const [incomes, loanPayments, expenses] = await Promise.all([
+      ctx.db
+        .query("incomes")
+        .withIndex("by_user_date", (q) => q.eq("userId", userId).gte("date", from).lt("date", to))
+        .collect(),
+      ctx.db
+        .query("payments")
+        .withIndex("by_user_paymentDate", (q) =>
+          q.eq("userId", userId).gte("paymentDate", from).lt("paymentDate", to),
+        )
+        .collect(),
+      ctx.db
+        .query("expenses")
+        .withIndex("by_date", (q) => q.gte("date", from).lt("date", to))
+        .collect(),
+    ]);
+    return buildMonthlyFlow({ boundaries, incomes, loanPayments, expenses });
   },
 });
 

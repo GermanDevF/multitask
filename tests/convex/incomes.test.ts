@@ -1,5 +1,30 @@
 import { expect, test } from "vitest";
-import { buildMonthBalance, findIncomeIssues } from "../../convex/lib/incomes";
+import { buildMonthBalance, buildMonthlyFlow, findIncomeIssues } from "../../convex/lib/incomes";
+
+test("buildMonthlyFlow: cada movimiento en su mes y nada fuera del rango", () => {
+  const nov = new Date(2026, 10, 1).getTime();
+  const dec = new Date(2026, 11, 1).getTime();
+  const jan = new Date(2027, 0, 1).getTime();
+  const data = {
+    incomes: [
+      { amountCents: 100, date: nov + 5 },
+      { amountCents: 200, date: dec },
+      { amountCents: 999, date: jan }, // fuera
+    ],
+    loanPayments: [{ amountCents: 50, paymentDate: jan - 1 }],
+    expenses: [
+      { amountCents: 300, date: nov },
+      { amountCents: 7, date: nov - 1 }, // fuera
+    ],
+  };
+  const flow = buildMonthlyFlow({ boundaries: [nov, dec, jan], ...data });
+  expect(flow).toEqual([
+    { monthStart: nov, incomeCents: 100, loanPaymentsCents: 0, expensesCents: 300, balanceCents: -200 },
+    { monthStart: dec, incomeCents: 200, loanPaymentsCents: 50, expensesCents: 0, balanceCents: 250 },
+  ]);
+  const december = buildMonthBalance({ ...data, monthStart: dec, monthEnd: jan });
+  expect(flow[1].balanceCents).toBe(december.balanceCents);
+});
 
 test("findIncomeIssues: quincena duplicada y montos inválidos", () => {
   const ok = { _id: "a", description: "Sueldo", amountCents: 100, sourceId: "s", occurrenceKey: "2026-12-15" };

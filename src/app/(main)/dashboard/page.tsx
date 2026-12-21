@@ -6,6 +6,7 @@ import { useGetCardsWithMovements } from "@/features/cards/api/use-get-cards-wit
 import { buildCardStatement } from "@/features/cards/domain/statements";
 import { useGetExpenses } from "@/features/expenses/api/use-get-expenses";
 import { currentStreak, monthToDate } from "@/features/expenses/domain/habits";
+import { useGetFlow } from "@/features/home/api/use-get-flow";
 import { useGetHomeSummary } from "@/features/home/api/use-get-home-summary";
 import { HomeGreeting } from "@/features/home/components/home-greeting";
 import { useGetIncomesMonth } from "@/features/incomes/api/use-get-incomes-month";
@@ -14,6 +15,8 @@ import {
   BalanceTile,
   CARDS_LAYOUT,
   CardsTile,
+  FLOW_LAYOUT,
+  FlowTile,
   EXPENSES_LAYOUT,
   ExpensesTile,
   LOANS_LAYOUT,
@@ -30,6 +33,7 @@ export default function DashboardPage() {
   const { expenses, isLoading: expensesLoading } = useGetExpenses();
   const { cards, isLoading: cardsLoading } = useGetCardsWithMovements();
   const { data: incomes, pending, isLoading: incomesLoading } = useGetIncomesMonth();
+  const { data: flow, isLoading: flowLoading } = useGetFlow();
 
   const habits = useMemo(() => {
     if (expensesLoading) return null;
@@ -47,7 +51,7 @@ export default function DashboardPage() {
     [cards, now],
   );
 
-  const isLoading = summaryLoading || habits === null || cardsLoading || incomesLoading;
+  const isLoading = summaryLoading || habits === null || cardsLoading || incomesLoading || flowLoading;
 
   return (
     // pb-24 en móvil: el botón flotante de gasto ocupa la esquina inferior derecha.
@@ -90,6 +94,11 @@ export default function DashboardPage() {
           <TileSkeleton className={BALANCE_LAYOUT} />
         ) : (
           incomes && <BalanceTile balance={incomes.balance} pending={pending} />
+        )}
+        {flowLoading ? (
+          <TileSkeleton className={FLOW_LAYOUT} />
+        ) : (
+          flow && <FlowTile months={flow} />
         )}
         {cardsLoading ? (
           <TileSkeleton className={CARDS_LAYOUT} />

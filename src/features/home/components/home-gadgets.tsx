@@ -17,8 +17,9 @@ import { formatMXN } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Doc, Id } from "../../../../convex/_generated/dataModel";
 import type { LoansSummary } from "../../../../convex/lib/home";
-import type { MonthBalance } from "../../../../convex/lib/incomes";
+import type { FlowMonth, MonthBalance } from "../../../../convex/lib/incomes";
 import { monthComparisonText } from "../lib/copy";
+import { FlowChart } from "./flow-chart";
 
 const tileAction =
   "inline-flex h-9 w-fit items-center gap-1.5 rounded-lg px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 hover:underline hover:underline-offset-2";
@@ -179,6 +180,15 @@ export function ExpensesTile({ hasExpenses, currentCents, deltaPct }: ExpensesTi
 
 // En lg ocupan una fila completa debajo de préstamos y gastos.
 export const BALANCE_LAYOUT = "sm:col-span-2 lg:col-span-4";
+export const FLOW_LAYOUT = "sm:col-span-2 lg:col-span-4";
+
+export function FlowTile({ months }: { months: FlowMonth[] }) {
+  return (
+    <GadgetTile gadget="neutral" title={`Tu flujo · últimos ${months.length} meses`} className={FLOW_LAYOUT}>
+      <FlowChart months={months} />
+    </GadgetTile>
+  );
+}
 export const CARDS_LAYOUT = "sm:col-span-2 lg:col-span-4";
 
 type BalanceTileProps = {
