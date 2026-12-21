@@ -29,6 +29,7 @@ import {
 import { monthlyTotals } from "../domain/monthly";
 import { expenseColumns } from "./expenses-columns";
 import { ExpensesBarChart } from "./expenses-bar-chart";
+import { ExpensesMobileList } from "./expenses-mobile-list";
 
 export function ExpensesDashboard() {
   const { expenses, isLoading } = useGetExpenses();
@@ -95,7 +96,7 @@ export function ExpensesDashboard() {
         </div>
         <Button
           size="sm"
-          className="w-full sm:w-auto"
+          className="hidden md:inline-flex"
           onClick={() => newExpense.onOpen()}>
           <PlusIcon className="size-4" />
           Nuevo gasto
@@ -214,7 +215,10 @@ export function ExpensesDashboard() {
       {/* Tabla de historial */}
       <div>
         <h3 className="text-base font-semibold mb-3">Historial de gastos</h3>
-        <div className="overflow-x-auto">
+        <div className="md:hidden">
+          <ExpensesMobileList expenses={expenses} />
+        </div>
+        <div className="hidden overflow-x-auto md:block">
           <DataTable
             columns={expenseColumns}
             data={expenses}

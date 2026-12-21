@@ -23,7 +23,13 @@ function formatDate(timestamp: number): string {
   });
 }
 
-function DeleteAction({ id }: { id: Doc<"expenses">["_id"] }) {
+export function DeleteAction({
+  id,
+  size = "sm",
+}: {
+  id: Doc<"expenses">["_id"];
+  size?: "sm" | "touch";
+}) {
   const [ConfirmDialog, confirm] = useConfirm(
     "¿Eliminar este gasto?",
     "Si lo pagaste con tarjeta, también se quita de la tarjeta. Esta acción no se puede deshacer."
@@ -43,9 +49,13 @@ function DeleteAction({ id }: { id: Doc<"expenses">["_id"] }) {
   return (
     <>
       <Button
-        size="icon-sm"
+        size={size === "touch" ? "icon" : "icon-sm"}
         variant="ghost"
-        className="text-destructive hover:text-destructive"
+        className={
+          size === "touch"
+            ? "size-11 shrink-0 text-destructive hover:text-destructive"
+            : "text-destructive hover:text-destructive"
+        }
         disabled={isPending}
         onClick={handleDelete}
         aria-label="Eliminar gasto">
