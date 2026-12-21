@@ -1,6 +1,11 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import {
+  buildDebtorStatuses,
+  STATUS_ORDER,
+  type DebtorMonthStatus,
+} from "./lib/debtorStatus";
 
 export const list = query({
   args: {},
@@ -12,6 +17,69 @@ export const list = query({
       .query("debtors")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .collect();
+  },
+});
+
+export const listWithStatus = query({
+  args: {
+    now: v.number(),
+    monthStart: v.number(),
+    monthEnd: v.number(), // exclusivo
+  },
+  handler: async (ctx, args) => {
+    const { now, monthStart, monthEnd } = args;
+    if (
+      !Number.isFinite(now) ||
+      !Number.isFinite(monthStart) ||
+      !Number.isFinite(monthEnd) ||
+      monthStart >= monthEnd
+    ) {
+      throw new Error("Parámetros de fecha inválidos");
+    }
+
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return [];
+
+    const [loans, installments, debtors] = await Promise.all([
+      ctx.db
+        .query("loans")
+        .withIndex("by_user", (q) => q.eq("userId", userId))
+        .collect(),
+      ctx.db
+        .query("installments")
+        .withIndex("by_user", (q) => q.eq("userId", userId))
+        .collect(),
+      ctx.db
+        .query("debtors")
+        .withIndex("by_user", (q) => q.eq("userId", userId))
+        .collect(),
+    ]);
+
+    const statuses = buildDebtorStatuses({
+      debtors,
+      loans,
+      installments,
+      now,
+      monthStart,
+      monthEnd,
+    });
+
+    return debtors
+      .map((debtor) => {
+        const row = statuses.get(debtor._id);
+        return {
+          ...debtor,
+          owedCents: row?.owedCents ?? 0,
+          overdueCents: row?.overdueCents ?? 0,
+          monthDueCents: row?.monthDueCents ?? 0,
+          status: row?.status ?? ("NONE" as DebtorMonthStatus),
+        };
+      })
+      .sort(
+        (a, b) =>
+          STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
+          a.fullName.localeCompare(b.fullName, "es"),
+      );
   },
 });
 
