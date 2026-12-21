@@ -20,9 +20,10 @@ import { Id } from "../../../../convex/_generated/dataModel";
 
 type Props = {
   id: Id<"debtors">;
+  size?: "sm" | "touch";
 };
 
-export const Actions = ({ id }: Props) => {
+export const Actions = ({ id, size = "sm" }: Props) => {
   const [ConfirmDialog, confirm] = useConfirm(
     "¿Estás seguro de querer eliminar este deudor?",
     "Esta acción no puede ser deshacer."
@@ -51,7 +52,7 @@ export const Actions = ({ id }: Props) => {
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            className="size-8 p-0"
+            className={size === "touch" ? "size-11 p-0" : "size-8 p-0"}
             aria-label="Acciones del deudor">
             <MoreHorizontal className="size-4" />
           </Button>

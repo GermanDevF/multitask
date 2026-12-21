@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 import { DataTable } from "@/components/data-table";
 
+import { DebtorsMobileList } from "@/features/debtors/components/debtors-mobile-list";
 import { useNewDebtor } from "@/features/debtors/hooks/use-new-debtor";
 
 import { columns } from "./columns";
@@ -33,12 +34,17 @@ export default function DebtsCard() {
           </Button>
         </CardHeader>
         <CardContent>
-          <DataTable
-            columns={columns}
-            data={debtsQuery?.debtors ?? []}
-            loading={isLoading}
-            onEdit={(row) => onOpen(row._id)}
-          />
+          <div className="md:hidden">
+            <DebtorsMobileList />
+          </div>
+          <div className="hidden md:block">
+            <DataTable
+              columns={columns}
+              data={debtsQuery?.debtors ?? []}
+              loading={isLoading}
+              onEdit={(row) => onOpen(row._id)}
+            />
+          </div>
         </CardContent>
       </Card>
     </div>
