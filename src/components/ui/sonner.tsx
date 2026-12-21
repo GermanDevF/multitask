@@ -10,13 +10,20 @@ import {
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
+import { useIsMobile } from "@/hooks/use-mobile"
+
+const ABOVE_BOTTOM_NAV = "calc(5rem + env(safe-area-inset-bottom))"
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
+  const isMobile = useIsMobile()
 
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      offset={isMobile ? { bottom: ABOVE_BOTTOM_NAV } : undefined}
+      mobileOffset={{ bottom: ABOVE_BOTTOM_NAV }}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,

@@ -54,8 +54,7 @@ export default function DashboardPage() {
   const isLoading = summaryLoading || habits === null || cardsLoading || incomesLoading || flowLoading;
 
   return (
-    // pb-24 en móvil: el botón flotante de gasto ocupa la esquina inferior derecha.
-    <div className="mx-auto w-full max-w-screen-2xl space-y-6 p-4 pb-24 sm:pb-10 lg:p-6">
+    <div className="mx-auto w-full max-w-screen-2xl space-y-6 p-4 pb-10 lg:p-6">
       <HomeGreeting now={now} streakDays={habits?.streak ?? null} />
       <div
         role={isLoading ? "status" : undefined}

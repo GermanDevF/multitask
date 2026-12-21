@@ -83,7 +83,7 @@ export function IncomesDashboard() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-screen-2xl space-y-6 px-2 pb-24 sm:px-4 sm:pb-10">
+    <div className="mx-auto w-full max-w-screen-2xl space-y-6 px-2 pb-10 sm:px-4">
       <ConfirmRemove />
       <ConfirmArchive />
       <div className="flex flex-wrap items-end justify-between gap-4 pt-1">

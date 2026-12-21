@@ -3,6 +3,7 @@
 import { Loader2, LogOutIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 import { MORE_ITEMS, isPathActive } from "@/components/layout/nav-items";
 import { ToggleTheme } from "@/components/toggle-theme";
@@ -27,6 +28,10 @@ export function MoreSheet() {
 
   const fullName = user?.name?.trim() || "Usuario";
   const email = user?.email?.trim() || "Sin correo";
+
+  useEffect(() => {
+    onClose();
+  }, [pathname, onClose]);
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -79,7 +84,10 @@ export function MoreSheet() {
               </div>
               <Button
                 variant="ghost"
-                onClick={signOut}
+                onClick={() => {
+                  onClose();
+                  void signOut();
+                }}
                 disabled={isSigningOut}
                 className="min-h-11 text-danger hover:text-danger">
                 {isSigningOut ? (
