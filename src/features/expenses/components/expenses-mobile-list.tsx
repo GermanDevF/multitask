@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 
 import { Money } from "@/components/gadgets/money";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useGetCards } from "@/features/cards/api/use-get-cards";
 
 import { Doc } from "../../../../convex/_generated/dataModel";
@@ -15,8 +16,10 @@ const PAGE_SIZE = 30;
 
 export function ExpensesMobileList({
   expenses,
+  isLoading,
 }: {
   expenses: Doc<"expenses">[];
+  isLoading: boolean;
 }) {
   const [now] = useState(() => Date.now());
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -28,10 +31,31 @@ export function ExpensesMobileList({
     [ cards ]
   );
 
-  const groups = useMemo(
-    () => groupExpensesByDay(expenses.slice(0, visibleCount), now),
-    [ expenses, visibleCount, now ]
+  const allGroups = useMemo(
+    () => groupExpensesByDay(expenses, now),
+    [ expenses, now ]
   );
+
+  const groups = useMemo(() => {
+    const visible = [];
+    let remaining = visibleCount;
+    for (const group of allGroups) {
+      if (remaining <= 0) break;
+      visible.push({ ...group, items: group.items.slice(0, remaining) });
+      remaining -= group.items.length;
+    }
+    return visible;
+  }, [ allGroups, visibleCount ]);
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-2">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-16 w-full" />
+        ))}
+      </div>
+    );
+  }
 
   if (expenses.length === 0) {
     return (

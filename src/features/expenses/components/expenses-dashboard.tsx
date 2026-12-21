@@ -216,7 +216,7 @@ export function ExpensesDashboard() {
       <div>
         <h3 className="text-base font-semibold mb-3">Historial de gastos</h3>
         <div className="md:hidden">
-          <ExpensesMobileList expenses={expenses} />
+          <ExpensesMobileList expenses={expenses} isLoading={isLoading} />
         </div>
         <div className="hidden overflow-x-auto md:block">
           <DataTable
