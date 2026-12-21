@@ -199,6 +199,22 @@ describe("statementToCardForm", () => {
     expect(periodKeyOf(anchors.unbilledDate, 10)).toBe(next);
   });
 
+  test("Mercado Pago: saldo a favor como crédito inicial y meses restantes", () => {
+    const s = parseStatement(readFileSync(join(__dirname, "fixtures", "mercado-pago.txt"), "utf8"));
+    const { form, openingCreditCents } = statementToCardForm(s);
+    expect(form).toMatchObject({
+      name: "Mercado Pago",
+      closingDay: "21",
+      dueDay: "1",
+      creditLimit: "22100.00",
+      statementAmount: "",
+    });
+    expect(openingCreditCents).toBe(141623);
+    expect(form.msi).toEqual([
+      { description: "MERCADO PAGO 1", amount: "2822.10", months: "6", billedBefore: "0" },
+    ]);
+  });
+
   test("una sola cuota restante y saldo a meses sin desglose van al siguiente corte", () => {
     const s = statement({
       msiBalanceCents: 30000,

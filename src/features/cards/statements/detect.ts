@@ -1,11 +1,15 @@
 import { parseWithFormat } from "./parse";
+import { parseMercadoPago } from "./parse-mercado-pago";
 import { type ParsedStatement, StatementError, type StatementIssuer } from "./types";
 
-export const SUPPORTED_BANKS = "Nu y RappiCard";
+export const SUPPORTED_BANKS = "Nu, RappiCard y Mercado Pago";
 
 export function detectIssuer(text: string): StatementIssuer | null {
   if (/Tarjeta de Crédito Nu|Nubank/.test(text)) return "NU";
   if (/RappiCard/.test(text)) return "RAPPI";
+  if (/Mercado Lending|ayuda-tarjeta-credito|Conoce el uso de tu línea de crédito/.test(text)) {
+    return "MERCADO_PAGO";
+  }
   return null;
 }
 
@@ -21,5 +25,5 @@ export function parseStatement(text: string): ParsedStatement {
       `No reconocemos este estado de cuenta. Por ahora se aceptan ${SUPPORTED_BANKS}.`,
     );
   }
-  return parseWithFormat(text, issuer);
+  return issuer === "MERCADO_PAGO" ? parseMercadoPago(text) : parseWithFormat(text, issuer);
 }

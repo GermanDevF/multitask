@@ -107,6 +107,39 @@ describe("Rappi", () => {
   });
 });
 
+describe("Mercado Pago", () => {
+  const s = parseStatement(fixture("mercado-pago"));
+
+  test("resumen con fechas sin año y saldo a favor", () => {
+    expect(s.issuer).toBe("MERCADO_PAGO");
+    expect(s.last4).toBe("1234");
+    expect(s.periodStart).toBe(local(2026, 10, 22));
+    expect(s.closingDate).toBe(endOfDay(2026, 11, 21));
+    expect(s.dueDate).toBe(endOfDay(2026, 12, 1));
+    expect(s.noInterestPaymentCents).toBe(-141623);
+    expect(s.msiBalanceCents).toBe(282210);
+    expect(s.totalDebtCents).toBe(140587);
+    expect(s.creditLimitCents).toBe(2210000);
+    expect(s.interestCents).toBe(0);
+    expect(s.feesCents).toBe(0);
+    expect(s.warnings).toEqual([]);
+  });
+
+  test("la mensualidad a meses no es una compra nueva", () => {
+    expect(s.movements).toEqual([]);
+    expect(s.installmentPlans).toEqual([
+      {
+        date: endOfDay(2026, 11, 21),
+        description: "MERCADO PAGO 1",
+        originalCents: 1128857,
+        pendingCents: 282210,
+        paymentNumber: 18,
+        totalPayments: 24,
+      },
+    ]);
+  });
+});
+
 describe("detección", () => {
   test("estado de cuenta de Mercado Pago (cuenta) se rechaza con mensaje claro", () => {
     expect(() =>
@@ -115,6 +148,6 @@ describe("detección", () => {
   });
 
   test("banco desconocido", () => {
-    expect(() => parseStatement("Banco X estado de cuenta")).toThrow(/Nu y RappiCard/);
+    expect(() => parseStatement("Banco X estado de cuenta")).toThrow(/Nu, RappiCard y Mercado Pago/);
   });
 });

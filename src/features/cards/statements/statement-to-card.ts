@@ -16,7 +16,11 @@ export function statementSummary(s: ParsedStatement) {
   };
 }
 
-const DEFAULT_NAMES: Record<StatementIssuer, string> = { NU: "Nu", RAPPI: "RappiCard" };
+export const ISSUER_NAMES: Record<StatementIssuer, string> = {
+  NU: "Nu",
+  RAPPI: "RappiCard",
+  MERCADO_PAGO: "Mercado Pago",
+};
 
 const toInput = (cents: number) => (cents > 0 ? (cents / 100).toFixed(2) : "");
 
@@ -33,6 +37,8 @@ export type StatementAnchors = {
 export type StatementCardPrefill = {
   form: CardFormInput;
   anchors: StatementAnchors;
+  /** Saldo a favor del corte; el formulario no lo captura, se registra como pago al dar de alta. */
+  openingCreditCents: number;
 };
 
 /**
@@ -65,7 +71,7 @@ export function statementToCardForm(s: ParsedStatement): StatementCardPrefill {
 
   return {
     form: {
-      name: DEFAULT_NAMES[s.issuer],
+      name: ISSUER_NAMES[s.issuer],
       closingDay: String(closingDay),
       dueDay: String(new Date(s.dueDate).getDate()),
       creditLimit: s.creditLimitCents ? toInput(s.creditLimitCents) : "",
@@ -79,5 +85,6 @@ export function statementToCardForm(s: ParsedStatement): StatementCardPrefill {
       unbilledDate: s.closingDate + 1,
       msiDate: closingDateFor(periodKeyOf(s.closingDate, closingDay) + 1, closingDay),
     },
+    openingCreditCents: Math.max(0, -s.noInterestPaymentCents),
   };
 }

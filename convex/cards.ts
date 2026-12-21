@@ -109,6 +109,8 @@ export const create = mutation({
         statementDate: v.optional(v.number()),
         unbilledCents: v.optional(v.number()),
         unbilledDate: v.optional(v.number()),
+        creditCents: v.optional(v.number()), // saldo a favor del último estado de cuenta
+        creditDate: v.optional(v.number()),
         msi: v.optional(
           v.array(
             v.object({
@@ -164,6 +166,22 @@ export const create = mutation({
         description: "Compras desde el último corte",
         amountCents: opening.unbilledCents,
         date: opening.unbilledDate,
+      });
+    }
+    if (opening?.creditCents !== undefined) {
+      if (opening.creditDate === undefined || !Number.isFinite(opening.creditDate)) {
+        throw new ConvexError("Falta la fecha del saldo a favor");
+      }
+      asUserError(() => assertPositiveCents(opening.creditCents!));
+      await ctx.db.insert("cardPayments", {
+        userId,
+        cardId,
+        amountCents: opening.creditCents,
+        date: opening.creditDate,
+        notes: "Saldo a favor del último estado de cuenta",
+        currency: "MXN",
+        createdAt: now,
+        updatedAt: now,
       });
     }
     for (const m of opening?.msi ?? []) {
@@ -365,8 +383,10 @@ export const applyStatement = mutation({
     if (![s.periodStart, s.closingDate, s.dueDate].every(Number.isFinite)) {
       throw new ConvexError("Fechas del estado de cuenta inválidas");
     }
+    if (!Number.isInteger(s.noInterestPaymentCents)) {
+      throw new ConvexError("El saldo del estado de cuenta debe estar en centavos enteros");
+    }
     asUserError(() => {
-      if (s.noInterestPaymentCents !== 0) assertPositiveCents(s.noInterestPaymentCents);
       if (s.msiBalanceCents !== 0) assertPositiveCents(s.msiBalanceCents);
       for (const item of args.items) assertPositiveCents(item.amountCents);
     });

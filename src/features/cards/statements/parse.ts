@@ -3,10 +3,9 @@ import {
   type ParsedMovement,
   type ParsedStatement,
   StatementError,
-  type StatementIssuer,
 } from "./types";
 
-const MONTHS: Record<string, number> = {
+export const MONTHS: Record<string, number> = {
   ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5,
   jul: 6, ago: 7, sep: 8, sept: 8, oct: 9, nov: 10, dic: 11,
 };
@@ -32,12 +31,12 @@ export function parseStatementDate(value: string): number {
   return new Date(Number(named[3]), month, Number(named[1])).getTime();
 }
 
-const endOfDay = (ms: number) => {
+export const endOfDay = (ms: number) => {
   const d = new Date(ms);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime();
 };
 
-function required(text: string, pattern: RegExp, label: string): RegExpMatchArray {
+export function required(text: string, pattern: RegExp, label: string): RegExpMatchArray {
   const match = text.match(pattern);
   if (!match) throw new StatementError(`No encontramos "${label}" en el estado de cuenta`);
   return match;
@@ -49,7 +48,7 @@ const optionalCents = (text: string, pattern: RegExp) => {
 };
 
 type BankFormat = {
-  issuer: StatementIssuer;
+  issuer: "NU" | "RAPPI";
   last4: RegExp;
   /** Captura inicio y fin del periodo. */
   period: RegExp;
@@ -65,7 +64,7 @@ const NU_DATE = String.raw`\d{1,2} [A-Z]{3} \d{4}`;
 const RAPPI_DATE = String.raw`\d{1,2}-[a-z]{3}-\d{4}`;
 const ISO_DATE = String.raw`\d{4}-\d{2}-\d{2}`;
 
-const FORMATS: Record<StatementIssuer, BankFormat> = {
+const FORMATS: Record<"NU" | "RAPPI", BankFormat> = {
   NU: {
     issuer: "NU",
     last4: /Número de tarjeta:\s*X{4}-X{4}-X{4}-(\d{4})/,
@@ -115,7 +114,7 @@ function parseInstallmentPlans(text: string): InstallmentPlan[] {
   }));
 }
 
-export function parseWithFormat(text: string, issuer: StatementIssuer): ParsedStatement {
+export function parseWithFormat(text: string, issuer: "NU" | "RAPPI"): ParsedStatement {
   const f = FORMATS[issuer];
   const period = required(text, f.period, "Periodo");
   const noInterest = required(

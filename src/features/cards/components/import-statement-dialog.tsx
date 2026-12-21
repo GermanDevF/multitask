@@ -40,10 +40,12 @@ import {
   reconcileStatement,
   statementBlocker,
 } from "../statements/reconcile";
-import { statementSummary, statementToCardForm } from "../statements/statement-to-card";
+import {
+  ISSUER_NAMES,
+  statementSummary,
+  statementToCardForm,
+} from "../statements/statement-to-card";
 import { type ParsedStatement, StatementError } from "../statements/types";
-
-const ISSUER_NAMES = { NU: "Nu", RAPPI: "RappiCard" } as const;
 
 const GROUPS: { type: SuggestionType; title: string }[] = [
   { type: "PAYMENT", title: "Pagos y abonos" },

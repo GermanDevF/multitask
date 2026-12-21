@@ -82,7 +82,7 @@ export const cardStatements = defineTable({
   periodStart: v.number(), // ms
   closingDate: v.number(), // ms
   dueDate: v.number(), // ms
-  noInterestPaymentCents: v.number(),
+  noInterestPaymentCents: v.number(), // negativo = saldo a favor
   msiBalanceCents: v.number(),
   totalDebtCents: v.number(), // pago para no generar intereses + saldo a meses
   creditLimitCents: v.optional(v.number()),

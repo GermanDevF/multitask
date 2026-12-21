@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { toast } from "sonner";
 
+import { Money } from "@/components/gadgets/money";
 import {
   Sheet,
   SheetContent,
@@ -46,6 +47,8 @@ export function NewCardSheet() {
               : undefined,
             unbilledCents: data.unbilledAmount ? moneyToCents(data.unbilledAmount) : undefined,
             unbilledDate: data.unbilledAmount ? (anchors?.unbilledDate ?? now) : undefined,
+            creditCents: fromStatement?.openingCreditCents || undefined,
+            creditDate: fromStatement?.openingCreditCents ? anchors?.statementDate : undefined,
             msi: data.msi.map((m) => ({
               description: m.description,
               amountCents: moneyToCents(m.amount),
@@ -86,6 +89,12 @@ export function NewCardSheet() {
               ? "Revisa los datos que tomamos de tu estado de cuenta antes de agregarla."
               : "Da de alta una tarjeta de crédito para llevar lo que debes y cuándo pagarlo."}
           </SheetDescription>
+          {fromStatement && fromStatement.openingCreditCents > 0 && (
+            <p className="text-sm">
+              El estado de cuenta trae <Money cents={fromStatement.openingCreditCents} size="sm" /> a
+              tu favor; se registrará al agregar la tarjeta.
+            </p>
+          )}
         </SheetHeader>
         <div className="mt-6">
           <CardForm

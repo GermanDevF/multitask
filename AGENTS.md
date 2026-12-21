@@ -68,7 +68,7 @@ Regla de tarjetas:
 
 Regla de estados de cuenta (`src/features/cards/statements/`):
 
-- El PDF se lee **en el navegador** con `unpdf` (`extract.ts`) y nunca se sube. Lectores por banco en `parse.ts` (Nu y RappiCard); el PDF de cuenta de Mercado Pago se rechaza porque no es de tarjeta.
+- El PDF se lee **en el navegador** con `unpdf` (`extract.ts`) y nunca se sube. Lectores por banco en `parse.ts` (Nu y RappiCard comparten formato) y `parse-mercado-pago.ts` (tarjeta Mercado Pago); el PDF de cuenta de Mercado Pago ("Estado de saldos y movimientos") se rechaza porque no es de tarjeta. `noInterestPaymentCents` puede ser negativo (saldo a favor): al crear la tarjeta desde el estado se registra como pago inicial (`opening.creditCents`).
 - Un estado de cuenta **solo cuadra la tarjeta**: nunca crea ni modifica gastos del hogar. Las compras que falten se registran como cargos de la tarjeta sin gasto.
 - La deuda del banco es siempre pago para no generar intereses + saldo a meses (el "saldo deudor total" de Nu viene en $0.00).
 - `reconcileStatement` compara contra `balanceAtClosing` y empareja por monto exacto a ±3 días; `projectBalance` da el saldo resultante y el ajuste. El usuario confirma cada sugerencia; `cards.applyStatement` guarda el corte y lo confirmado, y rechaza un corte repetido o más viejo que el último aplicado.
