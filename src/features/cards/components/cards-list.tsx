@@ -46,7 +46,7 @@ export function CardsList() {
             <FileUp className="size-4" aria-hidden="true" />
             Adjuntar estado de cuenta
           </Button>
-          <Button onClick={() => onNewCard()}>
+          <Button className="h-11 md:h-9" onClick={() => onNewCard()}>
             <Plus className="size-4" aria-hidden="true" />
             Agregar tarjeta
           </Button>
@@ -77,7 +77,7 @@ export function CardsList() {
                     href={`/cards/${card._id}`}
                     className="flex h-full flex-col gap-3 rounded-2xl bg-gadget-cards p-5 text-gadget-cards-foreground shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-transform motion-safe:hover:-translate-y-0.5">
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-base font-semibold">{card.name}</h2>
+                      <h2 className="min-w-0 text-base font-semibold break-words">{card.name}</h2>
                       {overdue && (
                         <span className="rounded-full bg-gadget-cards-foreground px-2 py-0.5 text-xs font-semibold text-gadget-cards">
                           Vencido

@@ -68,8 +68,8 @@ function SuggestionRow({
     <li className="flex items-start gap-3 py-2">
       <Checkbox id={id} checked={checked} onCheckedChange={onToggle} className="mt-1" />
       <label htmlFor={id} className="flex flex-1 flex-wrap items-baseline justify-between gap-2">
-        <span className="flex flex-col">
-          <span className="text-sm font-medium">{suggestion.description}</span>
+        <span className="flex min-w-0 flex-col">
+          <span className="text-sm font-medium break-words">{suggestion.description}</span>
           <span className="text-xs text-muted-foreground">
             {formatFullDay(suggestion.date)} · {suggestion.reason}
           </span>
@@ -162,7 +162,7 @@ function Review({
           ` · ${rec.matchedCount} movimiento${rec.matchedCount === 1 ? "" : "s"} ya registrado${rec.matchedCount === 1 ? "" : "s"}`}
       </p>
 
-      <dl className="grid grid-cols-3 gap-3 rounded-xl border bg-card p-4">
+      <dl className="grid grid-cols-1 gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3">
         <div>
           <dt className="text-xs text-muted-foreground">Banco dice</dt>
           <dd><Money cents={rec.bankCents} /></dd>
@@ -233,7 +233,7 @@ function Review({
             </label>
           </div>
         )}
-        <div className="flex items-baseline justify-between">
+        <div className="flex items-baseline justify-between gap-2">
           <span className="text-sm font-medium">Así quedaría tu saldo al corte</span>
           <Money cents={finalCents} size="lg" />
         </div>

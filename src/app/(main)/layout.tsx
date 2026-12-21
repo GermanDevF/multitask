@@ -11,7 +11,7 @@ export default function DashboardLayout({
   return (
     <SidebarProvider>
       <AppSidebar variant="floating" />
-      <SidebarInset className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <SidebarInset className="min-w-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
         <SiteHeader />
         {children}
       </SidebarInset>

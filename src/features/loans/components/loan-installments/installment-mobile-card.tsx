@@ -81,8 +81,7 @@ export function InstallmentMobileCard({
 
       {remaining > 0 ? (
         <Button
-          size="sm"
-          className="w-full"
+          className="h-11 w-full"
           onClick={() => onPay(installment._id)}>
           Pagar
         </Button>

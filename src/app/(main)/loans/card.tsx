@@ -46,7 +46,7 @@ export default function LoansCard() {
           </div>
           <Button
             size="sm"
-            className="w-full shrink-0 sm:w-auto"
+            className="h-11 w-full shrink-0 sm:h-8 sm:w-auto"
             onClick={() => newLoan.onOpen()}>
             <PlusIcon className="size-4" aria-hidden />
             Agregar préstamo

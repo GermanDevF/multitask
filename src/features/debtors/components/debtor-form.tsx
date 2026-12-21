@@ -114,6 +114,7 @@ export function DebtorForm({
                 <Input
                   {...field}
                   type="email"
+                  autoComplete="email"
                   placeholder="email@example.com"
                   disabled={disabled}
                   className="h-11 transition-all"

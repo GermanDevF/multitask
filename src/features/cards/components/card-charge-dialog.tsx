@@ -156,7 +156,7 @@ export function CardChargeDialog() {
 
   return (
     <Dialog open={cardId !== null} onOpenChange={onClose}>
-      <DialogContent className="max-h-[90vh] w-full max-w-md overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] w-full overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Agregar cargo</DialogTitle>
           <DialogDescription>

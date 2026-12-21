@@ -209,14 +209,14 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
   return (
     <div className="space-y-6 pb-24 sm:pb-10">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1">
           <Link
             href="/cards"
             className="inline-flex items-center gap-1 text-sm text-muted-foreground underline-offset-2 hover:underline">
             <ArrowLeft className="size-3.5" aria-hidden="true" />
             Tarjetas
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight">{card.name}</h1>
+          <h1 className="text-2xl font-bold tracking-tight break-words">{card.name}</h1>
           <p className="text-sm text-muted-foreground">
             Corte el día {card.closingDay} · Pago el día {card.dueDay}
             {!isActive && " · Cerrada"}
@@ -225,7 +225,9 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
         <div className="flex flex-wrap gap-2">
           {isActive && (
             <>
-              <Button onClick={() => onPay(cardId, statement.nextPayment?.remainingCents ?? 0)}>
+              <Button
+                className="h-11 md:h-9"
+                onClick={() => onPay(cardId, statement.nextPayment?.remainingCents ?? 0)}>
                 Registrar pago
               </Button>
               <Button variant="outline" onClick={() => onCharge(cardId)}>
@@ -362,8 +364,8 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
               <li
                 key={charge._id}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium">{charge.description}</span>
+                <div className="flex min-w-0 flex-col">
+                  <span className="text-sm font-medium break-words">{charge.description}</span>
                   <span className="text-xs text-muted-foreground">
                     <Money cents={charge.amountCents} size="sm" /> a {charge.msiMonths} meses ·{" "}
                     {formatFullDay(charge.date)}
@@ -394,14 +396,14 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
             {movements.map((m) =>
               m.type === "payment" ? (
                 <li key={m.payment._id} className="flex items-center justify-between gap-3 p-3">
-                  <div className="flex flex-col">
+                  <div className="flex min-w-0 flex-col">
                     <span className="text-sm font-medium">Pago</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs text-muted-foreground break-words">
                       {formatFullDay(m.date)}
                       {m.payment.notes ? ` · ${m.payment.notes}` : ""}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2">
                     <Money cents={-m.payment.amountCents} size="sm" className="text-success" />
                     <Button
                       size="icon-sm"
@@ -416,15 +418,15 @@ export function CardDetail({ cardId }: { cardId: Id<"cards"> }) {
                 </li>
               ) : (
                 <li key={m.charge._id} className="flex items-center justify-between gap-3 p-3">
-                  <div className="flex flex-col">
-                    <span className="text-sm font-medium">{m.charge.description}</span>
+                  <div className="flex min-w-0 flex-col">
+                    <span className="text-sm font-medium break-words">{m.charge.description}</span>
                     <span className="text-xs text-muted-foreground">
                       {KIND_LABELS[m.charge.kind]}
                       {m.charge.msiMonths ? ` a ${m.charge.msiMonths} meses` : ""} · {formatFullDay(m.date)}
                       {m.charge.expenseId ? " · desde Gastos" : ""}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2">
                     <Money cents={m.charge.amountCents} size="sm" />
                     {m.charge.expenseId ? (
                       <span className="w-8" aria-hidden="true" />

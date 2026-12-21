@@ -27,7 +27,7 @@ export default function DebtsCard() {
           <CardTitle className="line-clamp-1 text-xl">Deudores</CardTitle>
           <Button
             size="sm"
-            className="w-full lg:w-auto"
+            className="h-11 w-full md:h-8 lg:w-auto"
             onClick={() => newDebtor.onOpen()}>
             <PlusIcon className="size-4" />
             Agregar deudor

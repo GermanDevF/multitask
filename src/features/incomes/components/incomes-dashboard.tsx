@@ -93,7 +93,7 @@ export function IncomesDashboard() {
             Lo que te entró en {formatMonth(bounds.monthStart)} contra lo que gastaste.
           </p>
         </div>
-        <Button onClick={() => onNewIncome()}>
+        <Button className="h-11 md:h-9" onClick={() => onNewIncome()}>
           <Plus className="size-4" aria-hidden="true" />
           Registrar ingreso
         </Button>
@@ -149,7 +149,7 @@ export function IncomesDashboard() {
                         {formatDay(r.date)} · {r.kind === "loan" ? "Cobro de préstamo" : r.detail}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                       <Money cents={r.cents} size="sm" className="text-success" />
                       {r.kind === "income" && (
                         <Button
@@ -188,13 +188,13 @@ export function IncomesDashboard() {
               <ul className="divide-y">
                 {data.sources.map((s) => (
                   <li key={s._id} className="flex items-center justify-between gap-3 py-3">
-                    <div className="flex flex-col">
-                      <span className="font-medium">{s.name}</span>
+                    <div className="flex min-w-0 flex-col">
+                      <span className="font-medium break-words">{s.name}</span>
                       <span className="text-sm text-muted-foreground">
                         Quincenal · <Money cents={s.amountCents} size="sm" />
                       </span>
                     </div>
-                    <div className="flex gap-1">
+                    <div className="flex shrink-0 gap-1">
                       <Button
                         variant="ghost"
                         size="icon"

@@ -144,29 +144,31 @@ export function FlowChart({ months }: { months: FlowMonth[] }) {
           </li>
         ))}
       </ul>
-      <table className="sr-only">
-        <caption>Flujo por mes</caption>
-        <thead>
-          <tr>
-            <th scope="col">Mes</th>
-            <th scope="col">Ingresos</th>
-            <th scope="col">Cobros de préstamos</th>
-            <th scope="col">Gastos</th>
-            <th scope="col">Te quedó</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.monthStart}>
-              <th scope="row">{r.label}</th>
-              <td>{formatMXN(r.incomeCents)}</td>
-              <td>{formatMXN(r.loanPaymentsCents)}</td>
-              <td>{formatMXN(r.expensesCents)}</td>
-              <td>{formatMXN(r.balanceCents)}</td>
+      <div className="sr-only">
+        <table>
+          <caption>Flujo por mes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Mes</th>
+              <th scope="col">Ingresos</th>
+              <th scope="col">Cobros de préstamos</th>
+              <th scope="col">Gastos</th>
+              <th scope="col">Te quedó</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.monthStart}>
+                <th scope="row">{r.label}</th>
+                <td>{formatMXN(r.incomeCents)}</td>
+                <td>{formatMXN(r.loanPaymentsCents)}</td>
+                <td>{formatMXN(r.expensesCents)}</td>
+                <td>{formatMXN(r.balanceCents)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -24,6 +24,7 @@ export const CurrencyInput = ({
         onValueChange={onChange}
         placeholder={placeholder || ""}
         prefix="$"
+        inputMode="decimal"
         decimalsLimit={2}
         decimalScale={2}
         className={cn(

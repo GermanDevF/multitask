@@ -156,7 +156,7 @@ export function IncomeSourceDialog() {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-h-[90vh] w-full max-w-md overflow-y-auto">
+      <DialogContent className="max-h-[90dvh] w-full overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{source ? "Editar ingreso fijo" : "Nuevo ingreso fijo"}</DialogTitle>
           <DialogDescription>

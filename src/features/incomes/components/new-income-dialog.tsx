@@ -178,7 +178,7 @@ export function NewIncomeDialog() {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-h-[90vh] w-full max-w-md overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] w-full overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{prefill ? `Registrar ${prefill.description}` : "Nuevo ingreso"}</DialogTitle>
           <DialogDescription>Dinero que te entró. Suma a tu balance del mes.</DialogDescription>

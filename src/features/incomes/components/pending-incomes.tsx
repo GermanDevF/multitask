@@ -29,8 +29,8 @@ export function PendingIncomes({ pending }: { pending: PendingOccurrence[] }) {
       <ul className="divide-y">
         {pending.map((p) => (
           <li key={`${p.sourceId}-${p.key}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div className="flex flex-col">
-              <span className="font-medium">{p.name}</span>
+            <div className="flex min-w-0 flex-col">
+              <span className="font-medium break-words">{p.name}</span>
               <span className="text-sm text-muted-foreground">
                 Quincena del {formatDay(p.date)} · <Money cents={p.amountCents} size="sm" />
               </span>
