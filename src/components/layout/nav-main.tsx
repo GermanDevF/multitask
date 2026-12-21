@@ -11,7 +11,9 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
+import { isPathActive } from "@/components/layout/nav-items";
 import Link from "next/link";
 import {
   Collapsible,
@@ -29,49 +31,10 @@ type NavMainProps = {
   }[];
 };
 
-function normalizePath(path: string) {
-  if (!path) return "/";
-  if (path === "/") return "/";
-  return path.endsWith("/") ? path.slice(0, -1) : path;
-}
-
 function buildHref(url: string, params?: string) {
   if (!params) return url;
   const trimmed = params.startsWith("?") ? params.slice(1) : params;
   return `${url}?${trimmed}`;
-}
-
-function toPathname(input: string): string {
-  if (!input) return "/";
-
-  // Si llega una URL absoluta, usamos el pathname real.
-  if (input.startsWith("http://") || input.startsWith("https://")) {
-    try {
-      return normalizePath(new URL(input).pathname || "/");
-    } catch {
-      // Si no se puede parsear, seguimos con el fallback.
-    }
-  }
-
-  // Quita query y hash, y asegura que tenga "/" al inicio.
-  const withoutQueryOrHash = input.split(/[?#]/, 1)[0] ?? "/";
-  const withLeadingSlash = withoutQueryOrHash.startsWith("/")
-    ? withoutQueryOrHash
-    : `/${withoutQueryOrHash}`;
-
-  return normalizePath(withLeadingSlash);
-}
-
-function isPathActive(pathname: string, url: string): boolean {
-  if (!url || url === "#") return false;
-
-  const current = toPathname(pathname);
-  const target = toPathname(url);
-
-  // Evita que "/" marque todo como activo.
-  if (target === "/") return current === "/";
-
-  return current === target || current.startsWith(`${target}/`);
 }
 
 function isAnyChildActive(
@@ -87,6 +50,7 @@ function isAnyChildActive(
 
 export function NavMain({ items }: NavMainProps) {
   const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
 
   return (
     <SidebarGroup>
@@ -126,7 +90,9 @@ export function NavMain({ items }: NavMainProps) {
                         return (
                           <SidebarMenuSubItem key={subKey}>
                             <SidebarMenuSubButton asChild isActive={subActive}>
-                              <Link href={subHref}>
+                              <Link
+                                href={subHref}
+                                onClick={() => isMobile && setOpenMobile(false)}>
                                 <span>{subItem.title}</span>
                               </Link>
                             </SidebarMenuSubButton>
@@ -149,7 +115,10 @@ export function NavMain({ items }: NavMainProps) {
                 tooltip={item.title}
                 isActive={isActive}
                 asChild>
-                <Link href={href} className="flex items-center gap-2">
+                <Link
+                  href={href}
+                  onClick={() => isMobile && setOpenMobile(false)}
+                  className="flex items-center gap-2">
                   {item.icon && <item.icon className="size-5" />}
                   <span>{item.title}</span>
                 </Link>

@@ -11,19 +11,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentUser } from "@/features/auth/api/use-current-user";
+import { useSignOut } from "@/features/auth/hooks/use-sign-out";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useAuthActions } from "@convex-dev/auth/react";
 import { Loader2, LogOutIcon, MoreVerticalIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../ui/sidebar";
 
 export function NavUser() {
   const isMobile = useIsMobile();
-  const router = useRouter();
   const { user, isLoading } = useCurrentUser();
-  const { signOut } = useAuthActions();
-  const [isSigningOut, setIsSigningOut] = useState(false);
+  const { signOut, isSigningOut } = useSignOut();
 
   const fullName = useMemo(() => user?.name?.trim() || "Usuario", [user?.name]);
   const email = useMemo(() => user?.email?.trim() || "Sin correo", [user?.email]);
@@ -31,17 +28,6 @@ export function NavUser() {
     const first = fullName.charAt(0) || email.charAt(0) || "U";
     return first.toUpperCase();
   }, [fullName, email]);
-
-  const handleSignOut = useCallback(async () => {
-    if (isSigningOut) return;
-    setIsSigningOut(true);
-    try {
-      await signOut();
-      router.replace("/auth");
-    } finally {
-      setIsSigningOut(false);
-    }
-  }, [isSigningOut, signOut, router]);
 
   if (isLoading) {
     return (
@@ -111,7 +97,7 @@ export function NavUser() {
             <DropdownMenuSeparator />
             <DropdownMenuItem
               variant="destructive"
-              onClick={handleSignOut}
+              onClick={signOut}
               disabled={isSigningOut}>
               {isSigningOut ? (
                 <Loader2 className="animate-spin" />

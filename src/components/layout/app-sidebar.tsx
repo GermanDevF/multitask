@@ -1,14 +1,7 @@
 "use client";
-import {
-  CreditCardIcon,
-  HandCoins,
-  LayoutDashboardIcon,
-  ShoppingBasket,
-  UserIcon,
-  WalletCards,
-} from "lucide-react";
 
 import { NavMain } from "@/components/layout/nav-main";
+import { NAV_ITEMS } from "@/components/layout/nav-items";
 import { NavUser } from "@/components/layout/nav-user";
 import { Logo } from "@/components/logo";
 import {
@@ -18,41 +11,6 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar";
 
-const data = {
-  navMain: [
-    {
-      title: "Inicio",
-      url: "/dashboard",
-      icon: LayoutDashboardIcon,
-    },
-    {
-      title: "Deudores",
-      url: "/debtors",
-      icon: UserIcon,
-    },
-    {
-      title: "Préstamos",
-      url: "/loans",
-      icon: CreditCardIcon,
-    },
-    {
-      title: "Gastos del Hogar",
-      url: "/expenses",
-      icon: ShoppingBasket,
-    },
-    {
-      title: "Tarjetas",
-      url: "/cards",
-      icon: WalletCards,
-    },
-    {
-      title: "Ingresos",
-      url: "/incomes",
-      icon: HandCoins,
-    },
-  ],
-};
-
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -61,7 +19,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <Logo href="/dashboard" />
           <p className="text-lg font-medium tracking-tight">Debts</p>
         </SidebarHeader>
-        <NavMain items={data.navMain} />
+        <NavMain items={NAV_ITEMS} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

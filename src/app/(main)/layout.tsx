@@ -1,6 +1,6 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { QuickExpenseFab } from "@/components/gadgets/quick-expense-button";
+import { BottomNav } from "@/components/layout/bottom-nav";
 import { SiteHeader } from "@/components/layout/site-header-dashboard";
 
 export default function DashboardLayout({
@@ -11,11 +11,11 @@ export default function DashboardLayout({
   return (
     <SidebarProvider>
       <AppSidebar variant="floating" />
-      <SidebarInset>
+      <SidebarInset className="pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
         <SiteHeader />
         {children}
-        <QuickExpenseFab />
       </SidebarInset>
+      <BottomNav />
     </SidebarProvider>
   );
 }

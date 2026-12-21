@@ -13,6 +13,7 @@ import { EditExpenseDialog } from "@/features/expenses/components/edit-expense-d
 import { NewExpenseDialog } from "@/features/expenses/components/new-expense-dialog";
 import { IncomeSourceDialog } from "@/features/incomes/components/income-source-dialog";
 import { NewIncomeDialog } from "@/features/incomes/components/new-income-dialog";
+import { MoreSheet } from "@/components/layout/more-sheet";
 import { NewLoanSheet } from "@/features/loans/components/new-loan-sheet";
 import { EditLoanSheet } from "@/features/loans/components/edit-loan-sheet";
 
@@ -35,6 +36,7 @@ export function Sheets() {
       <ImportStatementDialog />
       <NewIncomeDialog />
       <IncomeSourceDialog />
+      <MoreSheet />
     </>
   );
 }
